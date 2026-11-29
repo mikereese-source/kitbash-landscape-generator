@@ -2351,6 +2351,113 @@ def _t53():
             f"relief {hi - lo:.1f} m, creases {crease:.1f}%, faces {faces:.1f}%, rim cv {cvs[0]:.3f} / {cvs[1]:.3f}, hard on over-60 {hard_steep:.1f}%; "
             f"breakup moves talus {on_talus:.2f} m, steep rock {on_rock:.2f} m rms")
 
+T54_LIMITS = {  # LG-093 Canyon, signed-off c213 (Mike, 2026-11-29); 2 km High, 1 m ray grid; measured values (t54_draft*.log), slack per check message.
+    "over60": 2.65, "over60_min": 2.5, "hard_steep": 59.4, "tread": 23.8, "under12": 35.2, "teeth": 1, "horns": 0, "crease": 43.1,
+    "faces": 0.7, "relief": 286.1, "gentle": 1.3, "on_talus": 0.11, "on_rock": 1.2, "over60_s21": 2.33, "tread_s21": 26.1,
+}
+
+
+def t54_grow(m, r):
+    """True within r cells (a square) of a True cell."""
+    out = m.copy()
+    for ax in (0, 1):
+        o2 = out.copy()
+        for i in range(1, r + 1):
+            o2 |= np.roll(out, i, ax) | np.roll(out, -i, ax)
+        out = o2
+    return out
+
+
+def t54_box(z, k):
+    """Mean over a k x k window (k odd), edges padded by their values."""
+    r = k // 2
+    c = np.pad(np.pad(z, r, mode="edge"), ((1, 0), (1, 0))).cumsum(0).cumsum(1)
+    return (c[k:, k:] - c[:-k, k:] - c[k:, :-k] + c[:-k, :-k]) / (k * k)
+
+
+@test("T54", "Canyon benches: flat treads under hard-capped cliffs, fading on gentle walls, over 60 deg at real, breakup off the scree")
+def _t54():
+    # LG-093 (Done when: benches with flat treads and sheer risers, flat plateau, over 60 deg not further above real 2.6%, scree from LG-080).
+    e = lg.TYPES["canyon"]["erosion"]
+    check((e["channel"], e["scree"], e["finish_blur"]) == (0.001, 0.02, 8),
+          f"Canyon erosion should be c210's v_bcs (channel 0.001, scree 0.02, finish_blur 8): {e}")
+    fresh_scene()
+    ob = add("canyon")
+    set_size(ob, 2048.0)
+    ob.lg.final = True
+    lg.sync_object(ob)
+    z = top_grid(ob)[0]
+    L = T54_LIMITS
+    gy, gx = np.gradient(z)
+    deg = np.degrees(np.arctan(np.hypot(gx, gy)))
+    inner = np.zeros(z.shape, bool)
+    inner[40:-40, 40:-40] = True
+    over60, under12 = 100.0 * float((deg > 60.0).mean()), 100.0 * float((deg[inner] < 12.0).mean())
+    over45 = 100.0 * float((deg > 45.0).mean())
+    riser = deg > 45.0
+    near = t54_grow(riser, 40) & ~riser & inner  # within 40 m of a riser (bench93.py)
+    tread = 100.0 * float((deg[near] < 15.0).mean())
+    # Risers on gentle ground: of all risers, the share where the height blurred over 151 m is under 10 deg (ring93.py; 160 had 5.4%, real 16.2%).
+    by, bx = np.gradient(t54_box(z, 151))
+    broad = np.degrees(np.arctan(np.hypot(bx, by)))
+    rin = riser & np.pad(np.ones((z.shape[0] - 240, z.shape[1] - 240), bool), 120)
+    gentle = 100.0 * float((rin & (broad < 10.0)).sum() / max(int(rin.sum()), 1))
+    teeth, horns, _p = t46_teeth(z)
+    lo, hi = np.percentile(z, [1, 99])
+    crease, faces = t52_crease(z), face_share(z, 1.0)
+    check(over60 <= L["over60"], f"ground over 60 deg should not stand above the Grand Canyon's 2.6% (main 4.7%; measured 2.63, c213's 2.6 rounded; 0.02 over): {over60:.2f}% (limit {L['over60']}%)")
+    check(over60 >= L["over60_min"], f"the sheer cliffs should stand: without them over 60 falls to 2.04% (nocliff161; over 45 barely moves, 7.46 -> 7.41%): {over60:.2f}% (want {L['over60_min']}%+, 0.13 under the measured)")
+    check(tread >= L["tread"], f"flat treads beside the risers as on c213 (main 14.3%, real 28.6%): {tread:.1f}% (want {L['tread']}%+, 0.1 under the board)")
+    check(under12 >= L["under12"], f"flat ground (plateau, treads, floor) as on c213 (main 25.5%, real 34.3%): {under12:.1f}% (want {L['under12']}%+, 0.1 under)")
+    check(gentle <= L["gentle"], f"benches fade on gentle walls (c212 rings): risers on broad slopes under 10 deg {gentle:.1f}% of risers (160 5.4%; limit {L['gentle']}%, 0.1 over)")
+    check(teeth <= L["teeth"] and horns <= L["horns"], f"teeth / horns no more than on c213 ({L['teeth']} / {L['horns']}): {teeth} / {horns}")
+    check(crease >= L["crease"], f"creases as on c213 (main 45.6%, real 58.0%): {crease:.1f}% (want {L['crease']}%+, 0.1 under)")
+    check(faces <= L["faces"], f"flat faces no more than c213's (main 1.0%, real 0.1%): {faces:.1f}% (limit {L['faces']}%, 0.1 over)")
+    check(abs((hi - lo) - L["relief"]) <= 0.02 * L["relief"], f"relief (1-99%) within 2% of the board's {L['relief']} m: {hi - lo:.1f} m")
+    # The cliffs are hard: over-60 ground inside lg_hard > 0.5, gridded by position (never point order, CODING), as T53.
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    hv = np.empty(len(me.vertices))
+    me.attributes["lg_hard"].data.foreach_get("value", hv)
+    ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+    P = evaluated_points(ob)
+    hg = np.zeros(z.shape)
+    hg[np.clip(np.round(P[:, 1] + ob.lg.size_y / 2.0).astype(int), 0, z.shape[0] - 1), np.clip(np.round(P[:, 0] + ob.lg.size_x / 2.0).astype(int), 0, z.shape[1] - 1)] = hv
+    hard_steep = 100.0 * float((hg[deg > 60.0] > 0.5).mean())
+    check(hard_steep >= L["hard_steep"], f"the sheer cliffs should be the hard bands: over-60 ground in them {hard_steep:.1f}% (main about 42% on the 4 m map; want {L['hard_steep']}%+, 0.1 under the measured 59.5)")
+    # Breakup off the scree: switch the socket off on this mesh (the same points) and compare on talus and on steep rock (as T53).
+    m = masks_of(ob)
+    mod = lg.landscape_modifier(ob)
+    z1 = evaluated_points(ob)[:, 2]
+    keep = lg.nodes.input_socket(mod, "Breakup").value
+    lg.nodes.input_socket(mod, "Breakup").value = 0.0
+    ob.update_tag()
+    z0 = evaluated_points(ob)[:, 2]
+    lg.nodes.input_socket(mod, "Breakup").value = keep
+    tal = m["lg_talus"] > 0.5
+    rock = (m["lg_slope"] > 0.6) & ~tal
+    fit = np.polyfit(z0[~rock], z1[~rock], 1)  # take out the restretch to the exact relief (as T43, T47, T52, T53)
+    d = z1 - np.polyval(fit, z0)
+    on_talus = float(np.sqrt((d[tal] ** 2).mean()))
+    on_rock = float(np.sqrt((d[rock] ** 2).mean()))
+    check(tal.mean() > 0.005, f"Canyon should carry talus (lg_talus over 0.5 on {100 * tal.mean():.2f}% of points)")
+    check(on_talus <= L["on_talus"], f"the breakup should leave the scree alone: it moves talus {on_talus:.2f} m rms (limit {L['on_talus']} m)")
+    check(on_rock >= L["on_rock"], f"the breakup should still break the walls: it moves steep rock {on_rock:.2f} m rms (want {L['on_rock']} m+)")
+    # Seed 21: main already stood at the Grand Canyon's 2.6% and the first build rose to 3.1% (c212); the fade and cliff 0.35 brought it to 2.3% (c213).
+    ob.lg.seed = 21
+    lg.sync_object(ob)
+    z21 = top_grid(ob)[0]
+    gy, gx = np.gradient(z21)
+    d21 = np.degrees(np.arctan(np.hypot(gx, gy)))
+    over60_21 = 100.0 * float((d21 > 60.0).mean())
+    near21 = t54_grow(d21 > 45.0, 40) & ~(d21 > 45.0) & inner
+    tread21 = 100.0 * float((d21[near21] < 15.0).mean())
+    check(over60_21 <= L["over60_s21"], f"seed 21 over 60 deg at or under real (main 2.6%, 160 3.1%): {over60_21:.2f}% (limit {L['over60_s21']}%)")
+    check(tread21 >= L["tread_s21"], f"seed 21 keeps its treads (main 17.4%, c213 26.2%): {tread21:.1f}% (want {L['tread_s21']}%+)")
+    return (f"2 km Canyon, High: over 60 {over60:.2f}%, tread {tread:.1f}%, under 12 deg {under12:.1f}%, risers on gentle ground {gentle:.1f}%, "
+            f"over 45 {over45:.2f}%, hard on over-60 {hard_steep:.1f}%, teeth / horns {teeth} / {horns}, creases {crease:.1f}%, faces {faces:.1f}%, relief {hi - lo:.1f} m; "
+            f"breakup moves talus {on_talus:.2f} m, steep rock {on_rock:.2f} m rms (talus on {100 * tal.mean():.1f}%); seed 21 over 60 {over60_21:.2f}%, tread {tread21:.1f}%")
+
+
 print("\n=== KitBash Landscape Generator tests ===")
 for tid, name, ok, detail in RESULTS:
     print(f"{'PASS' if ok else 'FAIL'}  {tid:4} {name}: {detail}")

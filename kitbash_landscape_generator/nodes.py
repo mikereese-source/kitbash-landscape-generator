@@ -8,7 +8,7 @@ import bpy
 from . import erosion, features
 
 GROUP_NAME = "KB Landscape Core"
-GROUP_VERSION = 159  # bump when the tree changes so old files rebuild it
+GROUP_VERSION = 161  # bump when the tree changes so old files rebuild it
 # Bedrock breakup (LG-077), as shares of a block's width: face step, tilt and joint bevel.
 BK_STEP, BK_TILT, BK_EDGE = 0.06, 0.5, 0.15
 BK_FOLD = 0.6  # the steepest change along a face the three block sizes add up to; steeper walls get less (no fold-overs)
@@ -469,6 +469,20 @@ def _build(ng, recipe):
     # Primary: plateau and channel floors tilt to one end, so the channel network drains
     canyon = math('ADD', canyon, math('MULTIPLY', math('SUBTRACT', math('ADD', canyon, math('MULTIPLY', tilt, 0.8)), canyon), inp["Primary"]))
     hard_canyon = math('MAXIMUM', math('MULTIPLY', wall, smooth(hard, 0.35, 0.65)), math('MULTIPLY', smooth(cut, 0.9, 0.98), 0.9))  # cliff bands, rim caprock
+    if recipe == 5:
+        # The drawn wall's slope per point in meters, so benches fade on gentle walls instead of ringing rounded hills (Mike, LG-093 c212).
+        cb_g = []
+        for cb_d in ((0.002, 0.0, 0.0), (0.0, 0.002, 0.0)):
+            cb_po = N.new('ShaderNodeVectorMath')
+            cb_po.operation = 'ADD'
+            L.new(p, cb_po.inputs[0])
+            cb_po.inputs[1].default_value = cb_d
+            cb_g.append(math('DIVIDE', math('SUBTRACT', noise(cb_po.outputs[0], 'FBM', inp["Feature Scale"], 1.5, 0.5, warp_amount).outputs["Fac"], course), 0.002))
+        cb_cw = math('MULTIPLY', width, 1.8)
+        cb_ct = math('MINIMUM', math('MAXIMUM', math('DIVIDE', math('ADD', channel, rim), cb_cw), 0.0), 1.0)
+        cb_grad = math('SQRT', math('ADD', math('MULTIPLY', cb_g[0], cb_g[0]), math('MULTIPLY', cb_g[1], cb_g[1])))
+        # shortcut: fade slope ignores the P2 power, strata and Roughness; revisit if P2 moves far from default
+        cb_slope = math('MULTIPLY', math('MULTIPLY', math('DIVIDE', math('MULTIPLY', math('MULTIPLY', cb_ct, math('SUBTRACT', 1.0, cb_ct)), 6.0), cb_cw), math('MULTIPLY', cb_grad, 2.0)), inp["Height"])
 
     # Recipe 6, mesa (Pass 5, from Monument Valley / Lake Powell photos, Mike's review): blocky outlines
     # where rock breaks along two joint directions, every top at one caprock level, a vertical cliff
@@ -1085,6 +1099,16 @@ def _build(ng, recipe):
         t_unit = math('DIVIDE', math('SUBTRACT', t_step, math('ADD', t_dip, t_wob)), math('MAXIMUM', inp["Terraces"], 1.0))
         unit = math('ADD', unit, math('MULTIPLY', math('SUBTRACT', t_unit, unit), inp["Terrace Strength"]))  # across the whole slider (0.15 saturated it)
         unit = math('MINIMUM', math('MAXIMUM', unit, 0.0), 1.0)
+    if recipe == 5:
+        # Flat tread, talus slope, hard-capped sheer cliff per layer: the recipe's ramps had no benches (Mike, LG-093 c210, c212).
+        cb_w = math('MULTIPLY', math('SUBTRACT', noise(p, 'FBM', math('MULTIPLY', inp["Feature Scale"], 2.6), 2.0, 0.5).outputs["Fac"], 0.5), 0.6)
+        cb_lv = math('ADD', math('MULTIPLY', unit, layers), cb_w)
+        cb_f = math('FRACT', cb_lv)
+        cb_ts = math('MINIMUM', math('MAXIMUM', math('DIVIDE', math('SUBTRACT', cb_f, 0.35), 0.59), 0.0), 1.0)
+        cb_step = math('ADD', math('FLOOR', cb_lv), math('ADD', math('MULTIPLY', cb_ts, 0.65), math('MULTIPLY', smooth(cb_f, 0.94, 1.0), 0.35)))
+        cb_k = smooth(cb_slope, 0.2, 0.45)  # full benches on walls over about 24 deg, none under 11 (c212)
+        unit = math('ADD', unit, math('MULTIPLY', math('SUBTRACT', math('MINIMUM', math('MAXIMUM', math('DIVIDE', math('SUBTRACT', cb_step, cb_w), layers), 0.0), 1.0), unit), cb_k))
+        hard_canyon = math('MAXIMUM', hard_canyon, math('MULTIPLY', math('MAXIMUM', math('GREATER_THAN', cb_f, 0.94), math('LESS_THAN', cb_f, 0.03)), cb_k))
     # Peak Sharpness: above 1, unit^s (pointy tops, flatter lows). Below 1, 1 - (1 - unit)^(1/s) (rounded tops,
     # full lows): unit^s has an infinite slope at 0, so at s 0.25 a 1% dip in the ground became ~30% of
     # the Height and hung under the landscape as needles (Mike, Pass 8). Both are plain unit at s = 1.
@@ -1312,8 +1336,9 @@ def _build(ng, recipe):
         # Rock from 40 to 52 deg in patches, not the review's 34-46 (64% of D211 Mountains; Sierra 22% over 46, LG-077).
         bk_rock = math('MULTIPLY', smooth(nrm.outputs["Z"], 0.766, 0.616), math('ADD', 0.6, math('MULTIPLY', smooth(bk_patch, 0.3, 0.7), 0.4)))
         bk_rock = math('MULTIPLY', bk_rock, math('MULTIPLY', inp["Breakup"], math('LESS_THAN', inp["Pad Cells"], 0.5)))
-        if recipe == 9:  # Not on Glacial's talus, where the breakup drew bed ledges on the scree cones (LG-093 c208); clamped both ends (CODING).
+        if recipe in (5, 9):  # Not on Glacial's or Canyon's talus, where the breakup drew bed ledges on the scree cones (LG-093 c208); clamped both ends (CODING).
             bk_rock = math('MULTIPLY', bk_rock, math('SUBTRACT', 1.0, math('MINIMUM', math('MAXIMUM', math('MULTIPLY', er_r.outputs[3], math('MULTIPLY', inp["Erosion"], 4.0)), 0.0), 1.0)))
+        if recipe == 9:
             # Nor over the rim's shoulder, where pushed blocks stood up as a comb of teeth (LG-093).
             bk_rock = math('MULTIPLY', bk_rock, math('SUBTRACT', 1.0, math('MULTIPLY', smooth(across_w, 1.14, 1.2), smooth(across_w, 1.45, 1.3))))
         bk_sum, bk_rep = 0.0, 0.0

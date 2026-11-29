@@ -230,9 +230,11 @@
         "talus_deg": 32.0,
         "incision": 0.5,
         "soften": 0.1,
-        "channel": 0.0003,
+        "channel": 0.001,
         "deposit": 0.05,
-        "cliff_deg": 70.0
+        "cliff_deg": 70.0,
+        "scree": 0.02,
+        "finish_blur": 8
       },
       "feature_label": "Channel Spacing",
       "feature_noun": "channels",

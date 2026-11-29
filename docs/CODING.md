@@ -30,6 +30,7 @@ The rules code in this repo follows. Each rule has its reason. Code reviews (D20
 
 - **Count the failures before fixing.** Measure every bad case, then sort them by cause (for example 53 floating rocks: 15 from stacks pulling apart, 38 on bevelled edges). Fix each cause, not the symptom. Never guess at a cause.
 - **Prove a cause by switching it off.** Turn the suspect off in a scratch copy and show that the problem goes. Only then call it the cause and change the code.
+- **A new artefact on a type: switch the breakup off first.** On LG-093 Glacial the breakup alone made both the rim teeth (seeds 7 and 21) and the stepped scree cones; a breakup-off render would have shown it at once (Mike, 2026-11-28).
 - **Place on cheap stand-ins, show the real meshes.** Scatter and stacking run on the Preview-level rocks (or the coarse space), and each Detail Level swaps in its own meshes. Placement is then the same at every level and costs no extra time.
 - **Measure against main in the same run.** Before and after timings come from one session, on the same caves (the default one and Mike's review cave), at Preview and High.
 - **Probes edit node groups after the build.** The prebuilt library appends its own copies of sub-groups (KB Landscape Cut), so an edit made before the build changes a copy nobody uses: a 40-minute run measured nothing (LG-078).
@@ -54,12 +55,14 @@ The rules code in this repo follows. Each rule has its reason. Code reviews (D20
 ## Blender and tests
 
 - **One headless Blender at a time**, through `bash tests/blender.sh` (a shared lock across sessions and worktrees). Never call `blender.exe` directly. Never use Mike's open Blender. One render per process: batches crashed his open Blender through the GPU.
+- **After stopping an agent mid-run, check for its orphaned headless Blender.** Kill it, clear the lock and restore `node_groups.blend` before the next build: stopping LG-093's agent left one running (Mike, 2026-11-28).
 - **Every feature gets a test in `tests/run_tests.py`**, numbered `Tnn`, with a message that says what was wanted and what was found.
 - **The whole suite passes before a commit to main.** Use `LG_ONLY=Tnn,...` while iterating.
 - **After a targeted fix, rerun only what it can reach.** The failed test plus the tests that touch the same code; the full suite runs again only when the fix lands in shared code (Mike, 2026-11-14: a full run takes about 40 minutes).
 - **After changing a type's erosion settings, run T1 straight away.** The channel network answers those settings unpredictably: LG-092's Wall overrides put Badlands at 3.56% (limit 3.0), and nearby values moved it both ways (Mike, 2026-11-26).
 - **A test of one stage turns the later stages off.** T42 measured erosion on the finished mesh, and LG-077's breakup broke it after the merge (LG-078).
 - **A ticket's test checks its Done-when measure, not a stand-in.** T44 checked how fast the lift fell instead of counting teeth with the breakup on, so the teeth rising 12 -> 30 failed no test (LG-086).
+- **A check on something main already meets guards it; say so in the Log.** LG-093's hard-band check (68.1% of over-60 ground in the band) guards a Done-when line main already met (70.8%), so it is logged as a guard, not as a change (Mike, 2026-11-28).
 - **Tests check the shape by position or attribute, never by point or face order.** Join and merge renumber geometry.
 
 ## Process

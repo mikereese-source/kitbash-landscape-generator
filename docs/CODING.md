@@ -33,6 +33,7 @@ The rules code in this repo follows. Each rule has its reason. Code reviews (D20
 - **A new artefact on a type: switch the breakup off first.** On LG-093 Glacial the breakup alone made both the rim teeth (seeds 7 and 21) and the stepped scree cones; a breakup-off render would have shown it at once (Mike, 2026-11-28).
 - **Place on cheap stand-ins, show the real meshes.** Scatter and stacking run on the Preview-level rocks (or the coarse space), and each Detail Level swaps in its own meshes. Placement is then the same at every level and costs no extra time.
 - **Measure against main in the same run.** Before and after timings come from one session, on the same caves (the default one and Mike's review cave), at Preview and High.
+- **Measure prototypes on seeds 0, 7 and 21 before the first board.** LG-093 Canyon's prototypes were measured on seed 0 only; seed 21's over-60 rise showed only after the build and cost a second build round (160, then 161) (Mike, 2026-11-29).
 - **Probes edit node groups after the build.** The prebuilt library appends its own copies of sub-groups (KB Landscape Cut), so an edit made before the build changes a copy nobody uses: a 40-minute run measured nothing (LG-078).
 - **Prototype a new field in numpy and measure its seams before building it in nodes.** LG-088's plane cells went into nodes first; neighbouring planes missed each other by 3-12 m on gullied ground (968 teeth).
 - **A mask that turns a feature off where another takes over carries the same gates as the one taking over** (settings, Detail Level, sampling pass). LG-089's hold dropped the 9 m tilt and beds on steep rock, but the plane replacing them also needed Breakup, Erosion and the 22 m size drawn, so with Erosion 0 the ground lost both (code review, 0fab7e5).
@@ -40,6 +41,7 @@ The rules code in this repo follows. Each rule has its reason. Code reviews (D20
 - **When a checkpoint drops or changes a Done-when item, amend the Done when line in the same commit, naming who decided and why.** LG-077 cp2 left Badlands off with evidence but kept it in Done when; the review caught the mismatch (70d09ce).
 - **Agents propose Done-when changes in the ticket Log and amend the line only after Mike says yes.** LG-080's agent rewrote the Mesa-apron line itself; it was reverted and reworded once Mike accepted (f6360ae).
 - **A new test's limits sit at the measured values on the board Mike signs off, with any slack stated, not at loose floors.** LG-086 cp2b's T48 first wanted the upper third doubled and 3 more horns against a measured 4.3 times and 4; it would have missed a slide back (review, f891a8f).
+- **Set limits from the unrounded measurement, not the board's rounded number.** c213 showed 2.6% over 60 but the value was 2.63%; a 2.6 limit would have failed the signed-off board (LG-093 Canyon, Mike, 2026-11-29).
 - **Commit every test edit before starting the full suite, so its result matches the branch.** LG-079 started the suite before T46's accepted +9 landed; T46 and T34 then needed separate reruns and there was no single clean suite (fa8f2df).
 - **Measure on the area the artist sees.** Masks and stats come from the visible landscape, never from padded or hidden grids: LG-075's masks, measured with the erosion padding, left a deposit band along every edge.
 
@@ -62,6 +64,7 @@ The rules code in this repo follows. Each rule has its reason. Code reviews (D20
 - **After changing a type's erosion settings, run T1 straight away.** The channel network answers those settings unpredictably: LG-092's Wall overrides put Badlands at 3.56% (limit 3.0), and nearby values moved it both ways (Mike, 2026-11-26).
 - **A test of one stage turns the later stages off.** T42 measured erosion on the finished mesh, and LG-077's breakup broke it after the merge (LG-078).
 - **A ticket's test checks its Done-when measure, not a stand-in.** T44 checked how fast the lift fell instead of counting teeth with the breakup on, so the teeth rising 12 -> 30 failed no test (LG-086).
+- **Prove each new test check fails when its feature is removed.** T54's first version still passed with the sheer cliffs removed; building without them (over 60 2.04% against a 2.5% floor) proved the added check (Mike, 2026-11-29).
 - **A check on something main already meets guards it; say so in the Log.** LG-093's hard-band check (68.1% of over-60 ground in the band) guards a Done-when line main already met (70.8%), so it is logged as a guard, not as a change (Mike, 2026-11-28).
 - **Tests check the shape by position or attribute, never by point or face order.** Join and merge renumber geometry.
 

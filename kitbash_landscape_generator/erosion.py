@@ -444,10 +444,11 @@ def np_math(op, a, b):
     return NP_OPS[op](a, b)
 
 
-def wall_shape(m, across, rim):
+def wall_shape(m, across, rim, span=0.35):
     """Glacial's trough wall (nodes.py recipe 9, Yosemite): flat floor under across 1, then a wall steepest at its foot that rounds
-    over at the rim (1 - (1 - s)^2 over 0.35 of the half-width) to `rim`. Shared: m is nodes.py's node math, or np_math in trough() (LG-090)."""
-    ws = m('MINIMUM', m('MAXIMUM', m('DIVIDE', m('SUBTRACT', across, 1.0), 0.35), 0.0), 1.0)
+    over at the rim (1 - (1 - s)^2 over `span` of the half-width) to `rim`. Shared: m is nodes.py's node math, or np_math in trough() (LG-090).
+    Glacial draws it over 0.2 (LG-093, Mike); Mountains' troughs keep 0.35."""
+    ws = m('MINIMUM', m('MAXIMUM', m('DIVIDE', m('SUBTRACT', across, 1.0), span), 0.0), 1.0)
     return m('MULTIPLY', m('SUBTRACT', 1.0, m('POWER', m('SUBTRACT', 1.0, ws), 2.0)), rim)
 
 

@@ -8,7 +8,7 @@ import bpy
 from . import erosion, features
 
 GROUP_NAME = "KB Landscape Core"
-GROUP_VERSION = 157  # bump when the tree changes so old files rebuild it
+GROUP_VERSION = 159  # bump when the tree changes so old files rebuild it
 # Bedrock breakup (LG-077), as shares of a block's width: face step, tilt and joint bevel.
 BK_STEP, BK_TILT, BK_EDGE = 0.06, 0.5, 0.15
 BK_FOLD = 0.6  # the steepest change along a face the three block sizes add up to; steeper walls get less (no fold-overs)
@@ -729,9 +729,13 @@ def _build(ng, recipe):
                 math('ADD', math('MULTIPLY', inp["Warp"], 2.0), 0.9))  # the trough bends; Warp at its default ran it straight across (Pass 3 sheet)
     across = math('DIVIDE', math('ABSOLUTE', math('SUBTRACT', y, axis)),
                   math('ADD', 0.08, math('MULTIPLY', inp["P1"], 0.3)))  # P1 valley width; floor is across < 1
-    # Wall: steepest at its foot, rounding over at the rim (1 - (1 - s)^2 over 0.35 of the half-width).
-    rim_h = math('ADD', 0.62, math('MULTIPLY', math('SUBTRACT', noise(vec(math('MULTIPLY', x, 3.0), seed_val, 5.1), 'FBM', 1.0, 1.0, 0.5).outputs["Fac"], 0.5), 0.15))
-    wall = erosion.wall_shape(math, across, rim_h)  # the same formula carves Mountains' troughs in the erosion engine (LG-090)
+    # Wall: steepest at its foot, rounding over at the rim (1 - (1 - s)^2 over 0.35 of the half-width; Glacial 0.2).
+    # A taller rim rising and falling, and a foot stepping out and in: sheer walls with buttresses, not a machined curtain (LG-093 c208, Mike).
+    rim_h = math('MULTIPLY', math('ADD', 0.62, math('MULTIPLY', math('SUBTRACT', noise(vec(math('MULTIPLY', x, 3.0), seed_val, 5.1), 'FBM', 1.0, 1.0, 0.5).outputs["Fac"], 0.5), 1.0)), 2.0)
+    w_side = math('SIGN', math('SUBTRACT', y, axis))
+    w_push = math('MULTIPLY', math('SUBTRACT', noise(vec(math('MULTIPLY', x, 11.0), math('ADD', seed_val, math('MULTIPLY', w_side, 3.7)), 9.3), 'FBM', 1.0, 2.0, 0.5).outputs["Fac"], 0.5), 0.75)
+    across_w = math('SUBTRACT', across, w_push)
+    wall = erosion.wall_shape(math, across_w, rim_h, 0.2)  # the same formula carves Mountains' troughs in the erosion engine (LG-090); sheer over 0.2 here (LG-093)
     # Uplands: drained mountains beyond the rim, rising away from it.
     up = smooth(across, 1.35, 2.6)
     upland = math('MULTIPLY', math('MULTIPLY', mountains, up), 1.5)
@@ -744,7 +748,7 @@ def _build(ng, recipe):
     glacial = math('ADD', math('ADD', wall, upland), math('MULTIPLY', base, 0.03))
     # Primary: the trough floor falls along the valley
     glacial = math('ADD', glacial, math('MULTIPLY', math('SUBTRACT', math('ADD', glacial, math('MULTIPLY', tilt, 0.8)), glacial), inp["Primary"]))
-    hard_glacial = math('MAXIMUM', math('MULTIPLY', math('MULTIPLY', smooth(across, 0.98, 1.05), smooth(across, 1.5, 1.3)), 0.95),
+    hard_glacial = math('MAXIMUM', math('MULTIPLY', math('MULTIPLY', smooth(across_w, 0.98, 1.05), smooth(across_w, 1.5, 1.3)), 0.95),
                         math('MULTIPLY', smooth(across, 1.3, 1.6), 0.35))  # sheer granite walls; domes and uplands firm
 
     # Recipe 10, riverbed: a wide nearly flat gravel floor with braided channels running along X
@@ -1308,6 +1312,10 @@ def _build(ng, recipe):
         # Rock from 40 to 52 deg in patches, not the review's 34-46 (64% of D211 Mountains; Sierra 22% over 46, LG-077).
         bk_rock = math('MULTIPLY', smooth(nrm.outputs["Z"], 0.766, 0.616), math('ADD', 0.6, math('MULTIPLY', smooth(bk_patch, 0.3, 0.7), 0.4)))
         bk_rock = math('MULTIPLY', bk_rock, math('MULTIPLY', inp["Breakup"], math('LESS_THAN', inp["Pad Cells"], 0.5)))
+        if recipe == 9:  # Not on Glacial's talus, where the breakup drew bed ledges on the scree cones (LG-093 c208); clamped both ends (CODING).
+            bk_rock = math('MULTIPLY', bk_rock, math('SUBTRACT', 1.0, math('MINIMUM', math('MAXIMUM', math('MULTIPLY', er_r.outputs[3], math('MULTIPLY', inp["Erosion"], 4.0)), 0.0), 1.0)))
+            # Nor over the rim's shoulder, where pushed blocks stood up as a comb of teeth (LG-093).
+            bk_rock = math('MULTIPLY', bk_rock, math('SUBTRACT', 1.0, math('MULTIPLY', smooth(across_w, 1.14, 1.2), smooth(across_w, 1.45, 1.3))))
         bk_sum, bk_rep = 0.0, 0.0
         for bk_rel in (1.0, 0.37, 0.15):  # 60, 22 and 9 m at the default Block Size
             bk_size = math('MULTIPLY', bk_big, bk_rel)

@@ -1947,7 +1947,7 @@ def _t48():
         lo, hi = np.percentile(h, [1, 99])
         return float(-np.percentile(lap[h > lo + 0.67 * (hi - lo)], 1)) * (hi - lo)
     k0, k1 = tops(off), tops(on)
-    check(added <= 1, f"the crest sharpen should add no more ridge teeth than measured at cp2b (+1, from the lift): {added} new by position ({t0} without it, {t1} with)")
+    check(added <= 2, f"the crest sharpen should add no more ridge teeth than Mike accepted on Glacial (+2 on LG-093's c209, Mike 2026-11-28; cp2b +1): {added} new by position ({t0} without it, {t1} with)")
     check(k1 > 4.0 * k0 and h1 >= h0 + 4, f"Glacial summits should sharpen as Mike accepted at cp2b (67 -> 293, 4.3 times; horns 0 -> 4): upper-third crest {k0:.0f} -> {k1:.0f} (want over 4 times), horns {h0} -> {h1} (want 4 more)")
     return f"2 km Glacial, High, breakup on: teeth / horns {t0} / {h0} -> {t1} / {h1}, {added} new by position, upper-third crest {k0:.0f} -> {k1:.0f}"
 
@@ -2254,6 +2254,102 @@ def _t52():
         lg.sync_object(ob)
         check(lg.nodes.input_socket(lg.landscape_modifier(ob), "Rills").value == 0.0, f"{style}: Erosion Amount 0 should draw no rills")
     return "2 km Badlands, High: " + "; ".join(out)
+
+T53_LIMITS = {  # LG-093 Glacial (Mike approved c208's v_w2s, 2026-11-28), 2 km High on the 1 m ray grid; deterministic. Measured on c209's built
+    # Glacial (t53_draft2.log): over 60 6.6%, tall50 56.9%, p90 face 124.8 m, teeth / horns 2 / 8, under 5 deg 22.2%, relief 321.8 m, breakup on talus 0.23 m,
+    # on steep rock 1.30 m. Floors 0.1 under, teeth / horns at the measured values, talus 0.02 m over, rock 0.1 m under, relief within 2%.
+    "over60": 6.5, "tall50": 56.8, "face90": 124.7, "teeth": 2, "horns": 8, "flat5": 22.1, "relief": 321.8, "on_talus": 0.25, "on_rock": 1.2,
+    # Code review (t53_draft3.log): rim cv 0.120 / 0.149 along the wall (rim93.py; main 0.08-0.09), floor at 0.01 under; over-60 ground in the hard
+    # band 68.1% (main's band already spanned foot to rim, so this guards it, 0.1 under); creases 34.3% floor 0.1 under; faces 3.8% ceiling 0.1 over.
+    "rim_cv": 0.11, "hard_steep": 68.0, "crease": 34.2, "faces": 3.9,
+}
+
+
+@test("T53", "Glacial walls: sheer trough walls with a rising and falling rim, U floor kept, breakup off the scree")
+def _t53():
+    # LG-093 (Done when: walls steepen toward Yosemite, the U profile survives, scree from LG-080; over 60 near 7% accepted at Height 0.19).
+    er, rec = lg.erosion, lg.TYPES["glacial"]
+    e = rec["erosion"]
+    check((e["incision"], e["soften"], e["uplift"], e["scree"]) == (1.0, 0.2, 0.0, 0.02),
+          f"Glacial erosion should be c208's v_w2s (incision 1.0, soften 0.2, uplift 0, scree 0.02): {e}")
+    from types import SimpleNamespace
+    s = lg._erosion_settings(rec, SimpleNamespace(style_key="", seed=0, erosion_amount=0.4), 512)
+    check(s["uplift"] == 0.0 and abs(s["scree"] - 0.008) < 1e-9, f"uplift stays 0 and scree scales with Erosion Amount (0.4 -> 0.008): {s['uplift']}, {s['scree']}")
+    xs = np.linspace(0.0, 2.0, 201)
+    w = er.wall_shape(er.np_math, xs, 1.0, 0.2)
+    check(w[xs <= 1.0].max() == 0.0 and abs(w[np.argmin(np.abs(xs - 1.2))] - 1.0) < 1e-9 and (np.diff(w) >= 0).all(),
+          "the Glacial wall should be flat to across 1 and reach its rim at 1.2 (span 0.2)")
+    fresh_scene()
+    ob = add("glacial")
+    set_size(ob, 2048.0)
+    ob.lg.final = True
+    lg.sync_object(ob)
+    z = top_grid(ob)[0]
+    L5 = T53_LIMITS
+    teeth, horns, _p = t46_teeth(z)
+    gy, gx = np.gradient(z)
+    deg = np.degrees(np.arctan(np.hypot(gx, gy)))
+    over60, flat5 = 100.0 * float((deg > 60.0).mean()), 100.0 * float((deg < 5.0).mean())
+    fh = t51_faces(z, deg > 60.0)
+    tall50, face90 = 100.0 * float((fh >= 50.0).mean()), float(np.percentile(fh, 90))
+    lo, hi = np.percentile(z, [1, 99])
+    check(over60 >= L5["over60"], f"ground over 60 deg should rise toward Yosemite's 12.0% as on the board (main 3.7%): {over60:.1f}% (want {L5['over60']}%+)")
+    check(tall50 >= L5["tall50"], f"steep ground in unbroken faces 50 m+ should stand as on the board (main 9.0%, Yosemite 38.5%): {tall50:.1f}% (want {L5['tall50']}%+)")
+    check(face90 >= L5["face90"], f"the tallest unbroken over-60 faces (90th percentile) as on the board (main 47.6 m): {face90:.1f} m (want {L5['face90']} m+)")
+    check(teeth <= L5["teeth"] and horns <= L5["horns"], f"teeth / horns no more than on the board ({L5['teeth']} / {L5['horns']}; rim x2.5 gave 39 teeth): {teeth} / {horns}")
+    check(flat5 >= L5["flat5"], f"the U profile keeps its flat floor: ground under 5 deg {flat5:.1f}% (want {L5['flat5']}%+)")
+    check(abs((hi - lo) - L5["relief"]) <= 0.02 * L5["relief"], f"relief (1-99%) within 2% of the board's {L5['relief']} m: {hi - lo:.1f} m")
+    crease, faces = t52_crease(z), face_share(z, 1.0)
+    check(crease >= L5["crease"], f"creases should stay as on c209 (Yosemite 38.1%, main 46.7%): {crease:.1f}% (want {L5['crease']}%+)")
+    check(faces <= L5["faces"], f"flat faces should not rise above c209's (main 3.5%, Yosemite 1.4%): {faces:.1f}% (limit {L5['faces']}%)")
+    # The hard map on the mesh's points (lg_hard), gridded by position (never point order, CODING), at the engine's 4 m.
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    check("lg_hard" in me.attributes, "the Glacial mesh should carry lg_hard")
+    hv = np.empty(len(me.vertices))
+    me.attributes["lg_hard"].data.foreach_get("value", hv)
+    ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh_clear()
+    P = evaluated_points(ob)
+    n1 = z.shape[0]
+    hg = np.zeros((n1, n1))
+    ix = np.clip(np.round(P[:, 0] + ob.lg.size_x / 2.0).astype(int), 0, n1 - 1)
+    iy = np.clip(np.round(P[:, 1] + ob.lg.size_y / 2.0).astype(int), 0, n1 - 1)
+    hg[iy, ix] = hv
+    hard_steep = 100.0 * float((hg[deg > 60.0] > 0.5).mean())  # the hard band reaches down the wall: over-60 ground lies in it
+    z4, h4 = z[::4, ::4], hg[::4, ::4]
+    cvs = []
+    for side in (0, 1):  # rim = highest hard-band point above the column's floor, each side of the trough (rim93.py)
+        r = []
+        for c in range(20, z4.shape[1] - 20):
+            fl = int(np.argmin(z4[:, c]))
+            sl = slice(0, fl) if side == 0 else slice(fl, z4.shape[0])
+            b = h4[sl, c] > 0.5
+            if b.any():
+                r.append(float(z4[sl, c][b].max() - z4[fl, c]))
+        r = np.array(r)
+        cvs.append(float(r.std() / r.mean()))
+    check(min(cvs) >= L5["rim_cv"], f"the rim should rise and fall along the wall as on c209 (main cv 0.08-0.09): cv {cvs[0]:.3f} / {cvs[1]:.3f} (want {L5['rim_cv']}+)")
+    check(hard_steep >= L5["hard_steep"], f"the hard band should reach down the wall: over-60 ground in it {hard_steep:.1f}% (want {L5['hard_steep']}%+)")
+    # Breakup off the scree: switch the socket off on this mesh (the same points) and compare on talus and on steep rock.
+    m = masks_of(ob)
+    mod = lg.landscape_modifier(ob)
+    z1 = evaluated_points(ob)[:, 2]
+    keep = lg.nodes.input_socket(mod, "Breakup").value
+    lg.nodes.input_socket(mod, "Breakup").value = 0.0
+    ob.update_tag()
+    z0 = evaluated_points(ob)[:, 2]
+    lg.nodes.input_socket(mod, "Breakup").value = keep
+    tal = m["lg_talus"] > 0.5
+    rock = (m["lg_slope"] > 0.6) & ~tal
+    fit = np.polyfit(z0[~rock], z1[~rock], 1)  # take out the restretch to the exact relief (as T43, T47, T52): the breakup moves hi and lo
+    d = z1 - np.polyval(fit, z0)
+    on_talus = float(np.sqrt((d[tal] ** 2).mean()))
+    on_rock = float(np.sqrt((d[rock] ** 2).mean()))
+    check(tal.mean() > 0.01, f"Glacial should carry talus (lg_talus over 0.5 on {100 * tal.mean():.1f}% of points)")
+    check(on_talus <= L5["on_talus"], f"the breakup should leave the scree alone (bed ledges on c208's cones): it moves talus {on_talus:.2f} m rms (limit {L5['on_talus']} m)")
+    check(on_rock >= L5["on_rock"], f"the breakup should still break the walls: it moves steep rock {on_rock:.2f} m rms (want {L5['on_rock']} m+)")
+    return (f"2 km Glacial, High: over 60 {over60:.1f}%, tall50 {tall50:.1f}%, p90 face {face90:.1f} m, teeth / horns {teeth} / {horns}, under 5 deg {flat5:.1f}%, "
+            f"relief {hi - lo:.1f} m, creases {crease:.1f}%, faces {faces:.1f}%, rim cv {cvs[0]:.3f} / {cvs[1]:.3f}, hard on over-60 {hard_steep:.1f}%; "
+            f"breakup moves talus {on_talus:.2f} m, steep rock {on_rock:.2f} m rms")
 
 print("\n=== KitBash Landscape Generator tests ===")
 for tid, name, ok, detail in RESULTS:

@@ -542,11 +542,13 @@
         "on": true,
         "amount": 0.8,
         "talus_deg": 33.0,
-        "incision": 0.5,
-        "soften": 0.6,
+        "incision": 1.0,
+        "soften": 0.2,
         "deposit": 0.3,
         "protect": 16,
-        "cliff_deg": 75.0
+        "cliff_deg": 75.0,
+        "uplift": 0.0,
+        "scree": 0.02
       },
       "feature_label": "Ridge Spacing",
       "feature_noun": "ridges"

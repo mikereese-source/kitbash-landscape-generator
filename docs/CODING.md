@@ -42,6 +42,9 @@ The rules code in this repo follows. Each rule has its reason. Code reviews (D20
 - **Agents propose Done-when changes in the ticket Log and amend the line only after Mike says yes.** LG-080's agent rewrote the Mesa-apron line itself; it was reverted and reworded once Mike accepted (f6360ae).
 - **A new test's limits sit at the measured values on the board Mike signs off, with any slack stated, not at loose floors.** LG-086 cp2b's T48 first wanted the upper third doubled and 3 more horns against a measured 4.3 times and 4; it would have missed a slide back (review, f891a8f).
 - **Set limits from the unrounded measurement, not the board's rounded number.** c213 showed 2.6% over 60 but the value was 2.63%; a 2.6 limit would have failed the signed-off board (LG-093 Canyon, Mike, 2026-11-29).
+- **Give Mike the exact test limit before he says yes.** On T50 Mike accepted "a new band" and the 33.8 deg upper limit was picked afterwards (LG-093 Mesa, 2026-12-13).
+- **Probes save their data after the last setting change, never on the first call.** The engine-input dump saved the first erosion run, which happens before the seed switch, so every seed's dump held seed 0 (LG-093 Mesa, 2026-12-13).
+- **A check tied to one site on one seed says so in its comment, with what would move it.** T55's scree foot reads transects at one seed 7 site; a Mesa layout change moves the site (LG-093 Mesa, 2026-12-13).
 - **Commit every test edit before starting the full suite, so its result matches the branch.** LG-079 started the suite before T46's accepted +9 landed; T46 and T34 then needed separate reruns and there was no single clean suite (fa8f2df).
 - **Measure on the area the artist sees.** Masks and stats come from the visible landscape, never from padded or hidden grids: LG-075's masks, measured with the erosion padding, left a deposit band along every edge.
 

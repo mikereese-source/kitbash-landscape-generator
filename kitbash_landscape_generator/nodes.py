@@ -8,9 +8,10 @@ import bpy
 from . import erosion, features
 
 GROUP_NAME = "KB Landscape Core"
-GROUP_VERSION = 161  # bump when the tree changes so old files rebuild it
+GROUP_VERSION = 162  # bump when the tree changes so old files rebuild it
 # Bedrock breakup (LG-077), as shares of a block's width: face step, tilt and joint bevel.
 BK_STEP, BK_TILT, BK_EDGE = 0.06, 0.5, 0.15
+MESA_TOPS = (0.048, 0.0018, 0.0043)  # Mesa caprock relief as shares of the height: swell, joint depth, knob height (LG-093 c215, Mike: "C")
 BK_FOLD = 0.6  # the steepest change along a face the three block sizes add up to; steeper walls get less (no fold-overs)
 BK_BEDS = 0.45  # share of a bed's thickness cut into its ledge
 BK_RECIPES = (1, 4, 5, 6, 9)  # rocky types with a breakup in types.json; Badlands' soft beds left off (LG-077 cp2 Log)
@@ -594,6 +595,16 @@ def _build(ng, recipe):
     desert = math('MULTIPLY', math('MULTIPLY', math('ADD', math('MULTIPLY', swell, 0.06), math('MULTIPLY', ridgelets, math('MULTIPLY', inp["Roughness"], 0.14))),
                   math('SUBTRACT', 1.0, top)), inp["P4"])
     mesa = math('ADD', math('ADD', math('MAXIMUM', talus, top), tier), desert)  # all caps at one level (flat strata)
+    # The caprock is not a plate (Mike, LG-093 c215): a broad swell, shallow joint grooves and low knobs, drawn before erosion (the hard
+    # cap keeps them) and fading to nothing over about 16 m at the rim, so the outline and the cliff stay where they are.
+    tp = vec(mx, my, math('ADD', seed_val, 61.0))
+    fs = inp["Feature Scale"]
+    t_swell = math('SUBTRACT', noise(tp, 'FBM', math('MULTIPLY', fs, 3.2), 1.0, 0.45).outputs["Fac"], 0.5)
+    t_joint = math('SUBTRACT', 1.0, smooth(math('ABSOLUTE', math('SUBTRACT', noise(tp, 'FBM', math('MULTIPLY', fs, 17.0), 0.0, 0.5).outputs["Fac"], 0.5)), 0.0, 0.035))
+    t_knob = math('POWER', math('MINIMUM', math('MAXIMUM', math('DIVIDE', math('SUBTRACT', noise(tp, 'FBM', math('MULTIPLY', fs, 25.6), 0.0, 0.5).outputs["Fac"], 0.5), 0.15), 0.0), 1.0), 2.0)
+    t_fade = math('MULTIPLY', top_block, math('SUBTRACT', 1.0, math('MULTIPLY', math('SUBTRACT', 1.0, nb_top), math('SUBTRACT', 1.0, smooth(d_edge, 0.0, 0.07)))))
+    mesa = math('ADD', mesa, math('MULTIPLY', t_fade, math('ADD', math('SUBTRACT', math('MULTIPLY', t_swell, MESA_TOPS[0]), math('MULTIPLY', t_joint, MESA_TOPS[1])),
+                                                         math('MULTIPLY', t_knob, MESA_TOPS[2]))))
     # Primary: the desert floor between the blocks drains to one end
     mesa = math('ADD', mesa, math('MULTIPLY', math('SUBTRACT', math('ADD', mesa, math('MULTIPLY', math('MULTIPLY', tilt, 0.6), inp["P4"])), mesa), inp["Primary"]))
     hard_mesa = math('MULTIPLY', math('MAXIMUM', smooth(top_block, 0.2, 0.25), smooth(t, 0.92, 1.0)), 0.95)  # caprock and cliff band; talus soft

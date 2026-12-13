@@ -40,10 +40,12 @@ DEFAULTS = {
     "floor_slope": 0.0,  # filled basins slope toward their outlet (0: flat; above 0 the fill makes geometric ramps)
     "channel": 0.0005,   # share of the landscape that must drain through a cell before water cuts it;
                          # above it channels incise, below it hillslopes stay smooth and rounded
+    "channel_vary": 0.0, # how much that share varies over patches about 140 and 600 m across at 2 km (0 = one threshold everywhere; Mesa 2.0, LG-093 c214)
     "final_slump": 20,   # talus rounds after the last pass
     "scree": 0.0,        # rockfall at the end: steep hard rock sheds up to this share of the width as loose debris (0 = none; LG-080)...
     "scree_deg": 34.0,   # ...which slides until the ground is under this angle: cones and aprons (real talus 32-38 deg, review S6)
     "scree_rounds": 96,  # ...over this many cell-to-cell steps (cells at 512)
+    "scree_toe": 0,      # ...and its foot eases into the ground over this many cells at 512 (0 = it ends on a line; scales with Erosion Amount; Mesa 7, LG-093 c215)
     "protect": 4.0,      # channels this many times the cutting threshold shed hillslope debris (rills below fill in)
     "floor_width": 16,   # rounds of channel-floor widening at the end (cells)
     "finish_blur": 16,   # rounds of smoothing at the very end (rounds off one-cell stair steps; dams are cut after)
@@ -191,12 +193,12 @@ def blur(a, k):
     return a
 
 
-def hardness_field(shape, rng, amount):
-    """Erodibility multiplier, 1 on average: smooth random patches from ~2% to ~25% of the width."""
+def hardness_field(shape, rng, amount, shares=(0.02, 0.06, 0.25)):
+    """Erodibility multiplier, 1 on average: smooth random patches from ~2% to ~25% of the width (`shares`)."""
     if amount <= 0:
         return np.ones(shape)
     f = np.zeros(shape)
-    for share in (0.02, 0.06, 0.25):
+    for share in shares:
         g = blur(rng.standard_normal(shape), max(int(share * max(shape) / 2), 1))
         f += g / max(g.std(), 1e-12)
     return np.exp(amount * f / f.std())
@@ -599,6 +601,9 @@ def erode(h, settings=None, hard=None, masks=False):
     settle = s["deposit"] * 0.08
     soften = s["soften"] * 0.2  # diffusion number per pass (stable below 0.25)
     k_cell = (hardness_field(z.shape, np.random.default_rng(int(s["seed"]) + 7), s["hardness"]) * (1.0 - 0.9 * r)).ravel()
+    # The channel threshold as a field, median `channel`: gullies start nearer the divide in some patches and farther in others (Mike, LG-093 c214)
+    ch = s["channel"] * hardness_field(z.shape, np.random.default_rng(int(s["seed"]) + 13), s["channel_vary"], (0.06, 0.25))
+    chf = ch.ravel()
     bias = None
     if s["meander"] > 0:  # one smooth random field per direction, the same every pass
         mrng = np.random.default_rng(int(s["seed"]) + 11)
@@ -622,7 +627,7 @@ def erode(h, settings=None, hard=None, masks=False):
             ok = r >= 0
             np.add.at(area, r[ok], area[lv][ok])
         a_rel = area / (n * m * cell)
-        a_m = a_rel ** s["m"] * np.clip((a_rel - s["channel"]) / s["channel"], 0.0, 1.0)
+        a_m = a_rel ** s["m"] * np.clip((a_rel - chf) / chf, 0.0, 1.0)
         F = k_inc * k_cell * a_m / dist
         before = flat.copy()
         for lv in reversed(order):  # outlets first: each receiver already has its new height
@@ -653,7 +658,7 @@ def erode(h, settings=None, hard=None, masks=False):
         # Rivers carry away what slides and creeps into them: hillslope debris never raises a channel.
         # (Left in, it dammed every trunk into a chain of flat lakes: trunk slopes came out ~10x too
         # gentle, concavity 1.3 against 0.44 real; Pass 2.)
-        chan = (a_rel > s["channel"] * s["protect"]).reshape(n, m)
+        chan = (a_rel > chf * s["protect"]).reshape(n, m)
         z = np.where(chan, np.minimum(z, cut), z)
         cut_acc += np.maximum(z_in - z, 0.0)
         fill_acc += np.maximum(z - z_in, 0.0)
@@ -678,7 +683,7 @@ def erode(h, settings=None, hard=None, masks=False):
         fill_acc += np.maximum(z - before, 0.0)
         if np.ptp(z) > 0.98 * span:
             break
-    z = carve_floors(z, dx, ln(s["floor_carve"]), s["bank_deg"], s["channel"])
+    z = carve_floors(z, dx, ln(s["floor_carve"]), s["bank_deg"], ch)
     # Round off the grid: D8 channels, the cliff cap and the carve leave one-cell stair steps that
     # showed as staircase edges and moire on the mesh (Pass 2). Floors are wide enough now not to dam.
     gy, gx = np.gradient(z, dx)
@@ -711,6 +716,11 @@ def erode(h, settings=None, hard=None, masks=False):
         sink[0, :] = sink[-1, :] = sink[:, 0] = sink[:, -1] = True
         z, loose = rockfall(z, shed, dx, ln(s["scree_rounds"]), math.tan(math.radians(s["scree_deg"])), sink)
         landed = np.maximum(loose - shed, 0.0)  # shed and received totals, net per cell
+        if s["scree_toe"] > 0:  # a straight scree slope met the floor on a line: a ring round every mesa once gullies stopped cutting it (Mike, LG-093 c215)
+            k = ln(s["scree_toe"])
+            edge = blur((landed > 0).astype(float), k)
+            foot = blur((np.hypot(*np.gradient(z, dx)) >= 1.0).astype(float), k) < 0.01  # no wall within reach: its height would smear onto the ground
+            z = z + 4.0 * edge * (1.0 - edge) * foot * (blur(z, k) - z)
         # The walls it came off count as wear; the talus keeps its own mask: in the fill it set deposit's scale and left
         # deposit over 0.5 on 1.2% of Mountains (LG-080 Log).
         cut_acc += np.maximum(shed - loose, 0.0)
@@ -718,7 +728,7 @@ def erode(h, settings=None, hard=None, masks=False):
         # Heavy smoothing dams channels into chains of flat pools: cut each dam back to a downhill
         # exit, widen the cut, and smooth lightly once more.
         z = breach(z, s["exit_slope"] / (max(n, m) - 1))
-        z = carve_floors(z, dx, ln(s["floor_carve"]), s["bank_deg"], s["channel"])
+        z = carve_floors(z, dx, ln(s["floor_carve"]), s["bank_deg"], ch)
         z = smooth_rounds(z, 4, soft_w * (1.0 - talus_mask(landed)))  # not the talus (review S6)
     if sea is not None:
         z = np.where(sea, np.maximum(z, sea_z), z)
@@ -734,7 +744,7 @@ def erode(h, settings=None, hard=None, masks=False):
         fine = np.clip(fine, -lim, lim)
         # Not on talus either: scree is smooth at 10 m (review section 4).
         # Not on the trough walls either: the uncut ground's grain came back as notches along every rim (LG-090 Log).
-        z = z + fine * (1.0 - wetness(z, s["channel"])) * (1.0 - talus_mask(landed)) * (1.0 - carved) * s["keep_detail"]
+        z = z + fine * (1.0 - wetness(z, chf)) * (1.0 - talus_mask(landed)) * (1.0 - carved) * s["keep_detail"]
     # Fade back to the plain shape over the outer `edge_blend` of the width: the fixed edges left
     # notches and drips along every border (the "edge frame", Pass 1-3).
     w = np.clip(1.0 - d_edge / max(s["edge_blend"], 1e-6), 0.0, 1.0) if s["edge_blend"] > 0 else 0.0

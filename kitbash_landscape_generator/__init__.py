@@ -337,6 +337,7 @@ def _erosion_settings(recipe, props, grid):
     er["floor_width"] = int(round(er.get("floor_width", d["floor_width"]) * a))
     er["floor_carve"] = int(round(er.get("floor_carve", d["floor_carve"]) * min(a * 2.0, 1.0)))
     er["scree"] = er.get("scree", d["scree"]) * a  # less erosion time, less rockfall (LG-080)
+    er["scree_toe"] = int(round(er.get("scree_toe", d["scree_toe"]) * a))
     # Shallower troughs with less erosion time; Mountains' Wall Depth then stretches it 0..2.5x: 0.35 x Amount 0.8 x 1.25 (slider 0.5) = c205's 0.35 (LG-090, Mike).
     er["trough"] = er.get("trough", d["trough"]) * a
     for c in recipe.get("controls", ()):  # a slider can stretch an erosion setting: {"apron": [at 0, at 1]}

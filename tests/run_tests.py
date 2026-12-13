@@ -1991,7 +1991,9 @@ T50_LIMITS = {  # LG-080 tests_t50b.log (breakup, crest and rock grain off): tal
     # under for the cover, slope +-1.5 deg (debris rests at 34 deg, scree_deg; the concave toe pulls the median down); the gain and drop
     # floors are guard floors, 0.1 point under the measured values (Cliffs' drop 0.1 against 0.2 measured).
     "mountains": (7.2, 31.5, 34.5, 0.5, 0.6),
-    "mesa": (3.5, 28.8, 31.8, 0.5, 0.3),
+    # Mesa's upper limit: 33.8 since LG-093 c216 (Mike, 2026-12-13: "Accept"). Relief on the caprock sheds more rockfall, so more of the talus lies at rest:
+    # main 30.3, vary 2.0 31.5, built 32.8 deg (tests_t50_*.log); old limit + 2.0, inside real talus (32-38 deg). Other types keep c203's band.
+    "mesa": (3.5, 28.8, 33.8, 0.5, 0.3),
     "cliffs": (2.4, 29.0, 32.0, 0.6, 0.1),
 }
 
@@ -2044,7 +2046,7 @@ def _t50():
         o60_on, o60_off = (100.0 * float((s > 60.0).mean()) for s in (s_on, s_off))
         check(t_off.max() == 0.0, f"{kind}: lg_talus should be 0 with the rockfall off, up to {t_off.max():.2f}")
         check(cover >= cover_min, f"{kind}: talus (lg_talus over 0.5) should cover {cover_min}% as on c203: {cover:.1f}%")
-        check(lo <= rest <= hi, f"{kind}: talus should rest at the scree angle (c203 median {lo}-{hi} deg): {rest:.1f} deg")
+        check(lo <= rest <= hi, f"{kind}: talus should rest at the scree angle (c203 median, Mesa's upper limit c216: {lo}-{hi} deg): {rest:.1f} deg")
         check(scree_on - scree_off >= gain_min, f"{kind}: ground at 30-38 deg should grow by {gain_min} points as on c203: {scree_off:.1f} -> {scree_on:.1f}%")
         check(o60_off - o60_on >= drop_min, f"{kind}: ground over 60 deg should drop by {drop_min} points as on c203: {o60_off:.1f} -> {o60_on:.1f}%")
         out.append(f"{kind} talus {cover:.1f}% at {rest:.1f} deg, 30-38 deg {scree_off:.1f} -> {scree_on:.1f}%, over 60 {o60_off:.1f} -> {o60_on:.1f}%")
@@ -2456,6 +2458,117 @@ def _t54():
     return (f"2 km Canyon, High: over 60 {over60:.2f}%, tread {tread:.1f}%, under 12 deg {under12:.1f}%, risers on gentle ground {gentle:.1f}%, "
             f"over 45 {over45:.2f}%, hard on over-60 {hard_steep:.1f}%, teeth / horns {teeth} / {horns}, creases {crease:.1f}%, faces {faces:.1f}%, relief {hi - lo:.1f} m; "
             f"breakup moves talus {on_talus:.2f} m, steep rock {on_rock:.2f} m rms (talus on {100 * tal.mean():.1f}%); seed 21 over 60 {over60_21:.2f}%, tread {tread21:.1f}%")
+
+
+T55_LIMITS = {  # LG-093 Mesa, signed-off c216 (Mike, 2026-12-13); measured (tests_t55_draft.log): cv 0.7138, top 0.7816 m, foot 12.1501 deg, off 18.0348.
+    # cv 0.014 under (channel_vary 0 reads 0.60); top 0.08 under, and no rougher than Monument Valley's 0.98 m; foot 0.85 over; gain 0.88 under.
+    "cv": 0.70, "top": 0.70, "top_max": 0.98, "foot": 13.0, "foot_gain": 5.0,
+}
+
+
+def t55_blur(a, k):
+    """Three box blurs of radius k cells (about a Gaussian)."""
+    for _ in range(3):
+        a = t54_box(a, 2 * k + 1)
+    return a
+
+
+def t55_dist(mask, rounds):
+    """Distance in cells to the nearest True cell, up to `rounds` (8-neighbour steps of 1 and 1.414)."""
+    d = np.where(mask, 0.0, 1e9)
+    for _ in range(rounds):
+        p = np.pad(d, 1, mode="constant", constant_values=1e9)
+        d = np.minimum.reduce([d, p[:-2, 1:-1] + 1, p[2:, 1:-1] + 1, p[1:-1, :-2] + 1, p[1:-1, 2:] + 1,
+                               p[:-2, :-2] + 1.414, p[:-2, 2:] + 1.414, p[2:, :-2] + 1.414, p[2:, 2:] + 1.414])
+    return d
+
+
+def t55_spacing_cv(z):
+    """Spread (std / mean) of gully spacing on a 4 m grid (gully93.py): gullies = contour curvature over 0.008 / m on ground under 30 deg off the
+    caprock; spacing = twice the distance to the nearest gully, read mid-way between gullies. One channel threshold everywhere reads low."""
+    zy, zx = np.gradient(t55_blur(z, 1), 4.0)
+    zyy, zyx = np.gradient(zy, 4.0)
+    zxx = np.gradient(zx, 4.0)[1]
+    p = zx * zx + zy * zy
+    kt = (zxx * zy * zy - 2 * zyx * zx * zy + zyy * zx * zx) / ((p + 1e-6) * np.sqrt(1 + p))
+    slope = np.degrees(np.arctan(np.sqrt(p)))
+    lo, hi = np.percentile(z, [1, 99])
+    broad = np.degrees(np.arctan(np.hypot(*np.gradient(t55_blur(z, 6), 4.0))))
+    cliff = t55_blur((slope > 45).astype(float), 2) > 0.2
+    dom = (slope < 30) & ~((broad < 6) & (z > lo + 0.5 * (hi - lo)) & (t55_dist(cliff, 75) < 75))
+    dom[:10] = dom[-10:] = False
+    dom[:, :10] = dom[:, -10:] = False
+    d = t55_dist((kt > 0.008) & dom, 80)
+    pd, pm = np.pad(d, 1, mode="edge"), np.pad(dom, 1, mode="constant")
+    nb = np.maximum.reduce([pd[:-2, 1:-1], pd[2:, 1:-1], pd[1:-1, :-2], pd[1:-1, 2:]])
+    inside = pm[:-2, 1:-1] & pm[2:, 1:-1] & pm[1:-1, :-2] & pm[1:-1, 2:] & dom
+    sp = d[inside & (d >= nb - 0.3) & (d >= 1.5) & (d < 79)]
+    return float(sp.std() / sp.mean())
+
+
+def t55_top_relief(z1, z4):
+    """Median relief (p5-p95, m) of the caprock tops in 50 m windows, each top's own plane removed (top93.py). Tops: level (under 6 deg over
+    about 30 m, under 15 deg at 4 m), in the upper half of the relief, within 300 m of a cliff band, 12 m in from their edge."""
+    slope = np.degrees(np.arctan(np.hypot(*np.gradient(z4, 4.0))))
+    lo, hi = np.percentile(z4, [1, 99])
+    broad = np.degrees(np.arctan(np.hypot(*np.gradient(t55_blur(z4, 2), 4.0))))
+    cliff = t55_blur((slope > 45).astype(float), 2) > 0.2
+    top = (broad < 6) & (z4 > lo + 0.5 * (hi - lo)) & (t55_dist(cliff, 75) < 75) & (slope < 15)
+    top &= t55_dist(~top, 4) > 3
+    top = np.repeat(np.repeat(top, 4, 0), 4, 1)
+    yy, xx = np.mgrid[0:50, 0:50].astype(np.float64)
+    rel = []
+    for j in range(0, z1.shape[0] - 49, 25):
+        for i in range(0, z1.shape[1] - 49, 25):
+            m = top[j:j + 50, i:i + 50]
+            if m.mean() >= 0.3:
+                A, v = np.c_[xx[m], yy[m], np.ones(int(m.sum()))], z1[j:j + 50, i:i + 50][m]
+                r = v - A @ np.linalg.lstsq(A, v, rcond=None)[0]
+                rel.append(np.percentile(r, 95) - np.percentile(r, 5))
+    return float(np.median(rel)), len(rel)
+
+
+def t55_foot(z):
+    """How sharply the scree under seed 7's long mesa meets the ground (ring93.py): on nine north-south transects (x 160-280 m, y -180 to -520 m,
+    4 m grid) the largest fall in slope over 8 m starting from talus angle (24-40 deg), median (deg). A straight scree slope ending on a line reads high."""
+    drops = []
+    for x in range(160, 281, 15):
+        deg = np.degrees(np.arctan(-np.diff(z[126:212, (x + 1024) // 4][::-1]) / 4.0))
+        d = [deg[i] - deg[i + 2] for i in range(len(deg) - 2) if 24 <= deg[i] < 40]
+        drops.append(max(d) if d else 0.0)
+    return float(np.median(drops))
+
+
+@test("T55", "Mesa: gully spacing varies, caprock tops carry relief, the scree foot eases out")
+def _t55():
+    # LG-093 Mesa, c214-c216 (Mike, 2026-12-13: "Build vary 2.0", "C", "Fix ring"; Done when: gully spacing varies, tops get minor height variation).
+    e = lg.TYPES["mesa"]["erosion"]
+    check((e.get("channel_vary"), e.get("scree_toe")) == (2.0, 7), f"Mesa should ship c216's erosion (channel_vary 2.0, scree_toe 7): {e}")
+    L = T55_LIMITS
+    fresh_scene()
+    ob = add("mesa")
+    set_size(ob, 2048.0)
+    ob.lg.final = True
+    lg.sync_object(ob)
+    z1 = top_grid(ob)[0][:2048, :2048]
+    z4 = z1.reshape(512, 4, 512, 4).mean((1, 3))
+    cv = t55_spacing_cv(z4)
+    top, n_top = t55_top_relief(z1, z4)
+    check(cv >= L["cv"], f"gully spacing should vary as on c216 (spacing cv: main 0.605, real 0.714): {cv:.4f} (want {L['cv']}+)")
+    check(n_top >= 100, f"the tops should be found (c216: 215 windows of 50 m): {n_top}")
+    check(L["top"] <= top <= L["top_max"], f"caprock tops should carry minor relief, not be plates (main 0.24 m, real 0.98 m over 50 m): {top:.4f} m (want {L['top']}-{L['top_max']} m)")
+    # The scree foot, on the engine's own grid at the seed 7 site where Mike saw the ring, against the same erosion with the easing off.
+    ob.lg.final = False
+    ob.lg.seed = 7
+    lg.sync_object(ob)
+    h, hard, st, pad = lg._sample_shape(ob, 512)
+    crop = lambda a: a[pad:pad + 513, pad:pad + 513] * 2048.0
+    foot = t55_foot(crop(lg.erosion.erode(h, st, hard)))
+    foot_off = t55_foot(crop(lg.erosion.erode(h, dict(st, scree_toe=0), hard)))
+    check(foot <= L["foot"], f"seed 7: the scree should ease into the ground (c215's ring): slope falls {foot:.4f} deg over 8 m at its foot (limit {L['foot']} deg)")
+    check(foot_off - foot >= L["foot_gain"], f"seed 7: with scree_toe off the foot should be sharper by {L['foot_gain']} deg+: {foot_off:.4f} against {foot:.4f} deg")
+    return (f"2 km Mesa, High: gully spacing cv {cv:.4f}, top relief over 50 m {top:.4f} m in {n_top} windows; "
+            f"seed 7 scree foot {foot:.4f} deg (scree_toe off {foot_off:.4f})")
 
 
 print("\n=== KitBash Landscape Generator tests ===")

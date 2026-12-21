@@ -8,8 +8,8 @@ Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the n
 |---|---|---|---|---|
 | [LG-097](tickets/LG-097-erosion-picker.md) | Erosion after type selection | in progress | P1 | main |
 | [LG-098](tickets/LG-098-mountain-fins.md) | Inspect thin Mountains walls | ready | P1 | main |
-| [LG-099](tickets/LG-099-test-timing.md) | Show headless test progress and timing | in progress | P2 | main |
-| [LG-100](tickets/LG-100-test-modes.md) | Separate landscape and cave runs | in progress | P1 | main |
+| [LG-099](tickets/LG-099-test-timing.md) | Show headless test progress and timing | done | P2 | main |
+| [LG-100](tickets/LG-100-test-modes.md) | Separate landscape and cave runs | done | P1 | main |
 | [LG-101](tickets/LG-101-test-costs.md) | Profile T1, T50 and T22 | ready | P2 | main |
 
 ## Historical planning notes

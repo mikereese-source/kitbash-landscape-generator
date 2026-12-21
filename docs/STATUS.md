@@ -4,7 +4,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 
 ## Where we are
 - Pre-Alpha. [Current plan](PLAN.md) governs sequencing. Mike resumed work on December 21 with LG-097.
-- Paused at Mike's request after the test-mode change. GROUP_VERSION 162, add-on 0.1.0. Blender 5.2.3 at 7404eec passed Quick 4/4 in 44s and Full 51/51 in 67m 51s. The 43 Landscape checks accounted for 40m 51s inside Full. See [mode commands](TEST_PLAN.md#test-modes-lg-100).
+- Paused at Mike's request after squash merge d8c61a6 on main. GROUP_VERSION 162, add-on 0.1.0. Blender 5.2.3 at 7404eec passed Quick 4/4 in 44s and Full 51/51 in 67m 51s. The 43 Landscape checks accounted for 40m 51s inside Full. See [mode commands](TEST_PLAN.md#test-modes-lg-100).
 - LG-097 passed headless Blender 5.3 at 200 m Preview on seeds 0 and 7. Live panel timing and Mike's visual review remain open. No node edits.
 
 ## Done recently

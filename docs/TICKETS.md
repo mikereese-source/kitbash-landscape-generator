@@ -1,6 +1,6 @@
 # Ticket board
 
-Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. Multi-tile integration follows the artist trial.
+Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. LG-071 through LG-074 follow LG-083. Complete drag-to-expand, blending and shared erosion before the internal artist trial (D214).
 
 ## Active work
 
@@ -140,10 +140,10 @@ Models before materials (D208). Order is the review's, most lift first: masks, e
 | [LG-095](tickets/LG-095-volcanoes.md) | Volcanoes: Volcano erosion, Caldera rim, Volcanic cones | B2 Model realism | Realism | todo | M | P2 | side | yes | types.json; nodes.py; node_groups.blend; erosion.py; __init__.py; run_tests.py | LG-094 |
 | [LG-096](tickets/LG-096-gentle-types.md) | Gentle types: Hills, Riverbed, Seabed, Crater, Cliffs headland | B2 Model realism | Realism | todo | M | P2 | side | yes | types.json; nodes.py; node_groups.blend; __init__.py; run_tests.py | - |
 | [LG-091](tickets/LG-091-one-level-decimate.md) | One detail level and a decimation pass | B2 Model realism | Realism | todo | L | P1 | main | yes | __init__.py; nodes.py; node_groups.blend; export.py; run_tests.py | LG-090, LG-092, LG-082 |
-| [LG-071](tickets/LG-071-tiles-design.md) | Multi-tile landscapes: design | F2 Multi-tile | M7b | todo | S | P2 | main | no | PLAN-tiles.md | LG-091 |
-| [LG-072](tickets/LG-072-tiles-build.md) | Multi-tile landscapes: tiles and seams | F2 Multi-tile | M7b | todo | L | P2 | main | yes | nodes.py; __init__.py; types.json; run_tests.py | LG-071 |
+| [LG-071](tickets/LG-071-tiles-design.md) | Multi-tile landscapes: drag-to-expand and blending design | F2 Multi-tile | M7b | todo | S | P2 | main | no | PLAN-tiles.md | LG-091, LG-083 |
+| [LG-072](tickets/LG-072-tiles-build.md) | Multi-tile landscapes: drag-to-expand and seams | F2 Multi-tile | M7b | todo | L | P2 | main | yes | nodes.py; __init__.py; types.json; run_tests.py | LG-071 |
 | [LG-073](tickets/LG-073-tiles-erosion.md) | Multi-tile landscapes: erosion across tiles | F2 Multi-tile | M7b | todo | M | P2 | main | yes | erosion.py; nodes.py; run_tests.py | LG-072 |
-| [LG-074](tickets/LG-074-m7b-gate.md) | M7b multi-tile gate | F2 Multi-tile | M7b | todo | S-M | P1 | main | yes | run_tests.py | LG-073 |
+| [LG-074](tickets/LG-074-m7b-gate.md) | M7b multi-tile gate before artist trial | F2 Multi-tile | M7b | todo | S-M | P1 | main | yes | run_tests.py | LG-073 |
 | [LG-083](tickets/LG-083-materials-return.md) | Back to materials: re-shoot checkpoint 1, rework checkpoint 2 | B2 Model realism | Realism | todo | S-M | P1 | main | yes | render_m7.py; fable-M7-spike.md | LG-075, LG-076, LG-077, LG-091 |
 
 ## Code reviews (D202)

@@ -18,7 +18,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 When Mike resumes, start [LG-101](tickets/LG-101-test-costs.md). Profile T1, T50 and T22 before adopting any shortcuts. The scratch resize experiment failed exact equivalence. Retain test thresholds and compare failure sensitivity. Then return to the artist baseline.
 1. Verify [LG-097](tickets/LG-097-erosion-picker.md) in the interactive panel on a temporary scene with the revised add-on loaded. Then investigate [LG-098](tickets/LG-098-mountain-fins.md). Follow [the test plan](TEST_PLAN.md) and preserve the original reports in [PARKING.md](PARKING.md).
 2. Resume LG-093 Badlands flats. Run T1 immediately, then review Hero Butte and Mounds. T56 and group version 163 were next available at handoff. Check again before assigning.
-3. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype and the artist trial. Multi-tile follows the trial.
+3. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. Run the artist trial after LG-074. Cross-tile materials follow the trial (D214).
 
 ## Deferred
 - Steep-dome rings on Canyon.

@@ -7,6 +7,7 @@ Depends on: LG-071 | Blocks: LG-073
 Build the tile grid: each cell evaluates its own type and controls, heights blend across soft seams.
 
 ## Done when
+- Implement the approved LG-071 viewport gesture. Verify that expanding preserves the original tile settings, supports the same or a different type, and lets the artist adjust Blend Width. Repeat on another free edge.
 - 2x2 with four different types builds; seams read natural (board)
 - Per-tile controls and Randomize
 - Presets save the whole layout
@@ -24,3 +25,4 @@ Also read docs/tickets/README.md (rules every ticket follows).
 
 ## Log
 - 2026-11-09 created (D203)
+- 2026-12-21 D214. Carry the LG-071 gesture through implementation and the trial walkthrough.

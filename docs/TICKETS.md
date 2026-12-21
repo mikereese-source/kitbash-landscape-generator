@@ -1,5 +1,18 @@
 # Ticket board
 
+Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. Multi-tile integration follows the artist trial.
+
+## Active work
+
+| ID | Title | Status | Priority | Lane |
+|---|---|---|---|---|
+| [LG-097](tickets/LG-097-erosion-picker.md) | Erosion after type selection | in progress | P1 | main |
+| [LG-098](tickets/LG-098-mountain-fins.md) | Inspect thin Mountains walls | ready | P1 | main |
+| [LG-099](tickets/LG-099-test-timing.md) | Show headless test progress and timing | in progress | P2 | main |
+| [LG-100](tickets/LG-100-test-modes.md) | Separate landscape and cave runs | in progress | P1 | main |
+| [LG-101](tickets/LG-101-test-costs.md) | Profile T1, T50 and T22 | ready | P2 | main |
+
+## Historical planning notes
 Every ticket in plan order (D201). Rules and template: [tickets/README.md](tickets/README.md). Phases follow the demo path
 (D199, D200): A cave fixes, B M5 finish, C material spike (week of 2026-11-23), D three.js spike, E M6, F rest of M7, F2 multi-tile (M7b),
 G M8, H Final. Phase E (M6) may move before C or D; Mike decides.
@@ -9,7 +22,7 @@ G M8, H Final. Phase E (M6) may move before C or D; Mike decides.
 LG-043 checker-note fixes and LG-044 realism output folder (side, Blender for tests only, so not while main is testing).
 LG-007 preset save location (side) also fits. LG-051 CODING.md (research) also fits. **Blocked on Mike:** none.
 
-## Next up: review order (Mike's review 2026-11-09, prioritized same day)
+### Earlier cave review order (Mike's review 2026-11-09, prioritized same day)
 
 Quality first, then speed (D196). Main lane runs top to bottom; the parallel items can run beside it.
 
@@ -131,7 +144,7 @@ Models before materials (D208). Order is the review's, most lift first: masks, e
 | [LG-072](tickets/LG-072-tiles-build.md) | Multi-tile landscapes: tiles and seams | F2 Multi-tile | M7b | todo | L | P2 | main | yes | nodes.py; __init__.py; types.json; run_tests.py | LG-071 |
 | [LG-073](tickets/LG-073-tiles-erosion.md) | Multi-tile landscapes: erosion across tiles | F2 Multi-tile | M7b | todo | M | P2 | main | yes | erosion.py; nodes.py; run_tests.py | LG-072 |
 | [LG-074](tickets/LG-074-m7b-gate.md) | M7b multi-tile gate | F2 Multi-tile | M7b | todo | S-M | P1 | main | yes | run_tests.py | LG-073 |
-| [LG-083](tickets/LG-083-materials-return.md) | Back to materials: re-shoot checkpoint 1, rework checkpoint 2 | B2 Model realism | Realism | todo | S-M | P1 | main | yes | render_m7.py; fable-M7-spike.md | LG-075, LG-076, LG-077, LG-074 |
+| [LG-083](tickets/LG-083-materials-return.md) | Back to materials: re-shoot checkpoint 1, rework checkpoint 2 | B2 Model realism | Realism | todo | S-M | P1 | main | yes | render_m7.py; fable-M7-spike.md | LG-075, LG-076, LG-077, LG-091 |
 
 ## Code reviews (D202)
 

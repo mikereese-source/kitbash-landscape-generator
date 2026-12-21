@@ -1,6 +1,6 @@
 """Headless tests for the KitBash Landscape Generator.
 
-Run:  blender -b --factory-startup --python tests/run_tests.py
+Run:  LG_SUITE=full bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P tests/run_tests.py
 Exits 1 if any test fails. Tests drive the panel's own properties (ob.lg.*), never the
 node inputs directly, so they catch the Blender 5.2 "value set but not rebuilt" trap (D19).
 """
@@ -18,19 +18,41 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import kitbash_landscape_generator as lg  # noqa: E402
 
 RESULTS = []
+SUITE = os.environ.get("LG_SUITE", "full").strip().lower()
+QUICK = {"T18", "T19", "T7a", "T24"}
+# T30 and T41 also check the landscape mesh, so keep both in Landscape (D213).
+CAVES = {"T14", "T15", "T31", "T32", "T33", "T35", "T36", "T37"}
+ONLY = {tid.strip() for tid in os.environ.get("LG_ONLY", "").split(",") if tid.strip()}
+if SUITE not in {"quick", "landscape", "caves", "full"}:
+    sys.exit(f"Unknown LG_SUITE {SUITE!r}. Choose quick, landscape, caves or full.")
+print(f"Running {SUITE} suite" + (f" filtered to {sorted(ONLY)}" if ONLY else ""), flush=True)
+
+
+def selected(tid):
+    if ONLY and tid not in ONLY:
+        return False
+    if SUITE == "quick":
+        return tid in QUICK
+    if SUITE == "caves":
+        return tid in CAVES
+    return SUITE == "full" or tid not in CAVES
 
 
 def test(tid, name):
     def wrap(fn):
-        only = os.environ.get("LG_ONLY")  # e.g. LG_ONLY=T30,T29 runs just those
-        if only and tid not in only.split(","):
+        if not selected(tid):
             return fn
+        print(f"START {tid:4} {name}", flush=True)
+        started = time.perf_counter()
         try:
             detail = fn()
             RESULTS.append((tid, name, True, detail or ""))
         except Exception as e:  # report and keep going
             RESULTS.append((tid, name, False, f"{type(e).__name__}: {e}"))
             traceback.print_exc()
+        elapsed = time.perf_counter() - started
+        outcome = "PASS" if RESULTS[-1][2] else "FAIL"
+        print(f"END   {tid:4} {outcome} {elapsed:.2f}s", flush=True)
         return fn
     return wrap
 
@@ -2574,6 +2596,9 @@ def _t55():
 print("\n=== KitBash Landscape Generator tests ===")
 for tid, name, ok, detail in RESULTS:
     print(f"{'PASS' if ok else 'FAIL'}  {tid:4} {name}: {detail}")
+missing = ONLY - {r[0] for r in RESULTS}
+if missing or not RESULTS:
+    sys.exit(f"No matching tests in {SUITE} for {sorted(missing)}")
 failed = [r for r in RESULTS if not r[2]]
 print(f"{len(RESULTS) - len(failed)}/{len(RESULTS)} passed")
 sys.exit(1 if failed else 0)

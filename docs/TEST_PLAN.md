@@ -3,7 +3,7 @@
 **Status:** Approved (2026-10-22). T18–T19 added at M1 kickoff (2026-10-22).
 
 ## What "working" means
-An artist can add any of the 12 landscape types, fit it to their scene at any size from 10 m to 2 km, and get the same shapes at every size, already textured, with cliffs and caves when asked, without opening Advanced. Auto tests run headless with `blender -b --python tests/run_tests.py`.
+An artist can add any of the 12 landscape types, fit it to their scene at any size from 10 m to 2 km, and get the same shapes at every size, already textured, with cliffs and caves when asked, without opening Advanced. Run headless through the [shared launcher](#test-modes-lg-100).
 
 ## Tests
 | ID | Milestone | Test | How | Pass when | Result |
@@ -51,3 +51,39 @@ An artist can add any of the 12 landscape types, fit it to their scene at any si
 - [ ] Full test run passes
 - [ ] Checker review of whole build vs DESIGN.md passes
 - [ ] Prototype vs real add-on walkthrough done with Mike
+
+## Test modes (LG-100)
+
+Run from the project root in Git Bash with the shared Windows TEMP. Clear LG_ONLY before a complete mode run.
+
+```bash
+unset LG_ONLY
+LG_SUITE=quick bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P tests/run_tests.py
+LG_SUITE=landscape bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P tests/run_tests.py
+LG_SUITE=caves bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P tests/run_tests.py
+LG_SUITE=full bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P tests/run_tests.py
+```
+
+| Mode | Current scope | Use |
+|---|---|---|
+| Quick | T18, T19, T7a, T24 | Add, list, type keys and prebuilt groups. Target under two minutes. |
+| Landscape | 43 tests including T30 and T41 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
+| Caves | T14, T15, T31, T32, T33, T35, T36, T37 | Standalone caves. Also run T30 and T41 when the integration changes. |
+| Full (default) | All 51 registered tests | Required before merging to main and at integration and release gates. |
+
+LG_ONLY=T1,T50,T22 narrows the selected mode. For a gate leave LG_ONLY unset. New tests enter Full and Landscape automatically unless listed as cave-only. The separate Blender 5.3 picker check and interactive review remain required for LG-097.
+
+Verify Quick is a subset of Landscape and that Landscape and Caves are disjoint and cover Full. Check the default matches Full, a targeted selection runs only its IDs, and invalid modes, missing IDs and empty intersections fail. Compare test bodies with 4853a3e and confirm a successful unfiltered run.
+
+## LG-099 runner output
+
+Run T18, T19, T7a and T24 with LG_ONLY. Each selected test must print its ID and name before running, followed by its outcome and elapsed seconds. Check that skipped tests stay silent. Exercise a deliberate failure in isolation and verify the traceback, continuation, summary and exit status.
+
+## Interactive checks for the internal trial (2026-12-21)
+
+Record Blender and add-on versions, revision, seed, size, detail, controls and elapsed time. Keep viewport, panel and console captures with the result.
+
+- **Switching erosion.** In a fresh Blender 5.3 session add Mountains at 200 m, Preview. Switch to Mesa and capture at 30 seconds and on completion. Compare with a fresh Mesa at identical settings. Repeat while Mountains is processing and after it finishes. Check Canyon, Badlands and Glacial. Distinguish delayed completion from a lost request. The last selected type must receive its own result.
+- **Thin walls.** Recreate Mountains at 200 m Preview, height 40 m, spacing 80 m, roughness 55%, sharpness 59.46%, ridge width 0.60 and wall depth 0.50. Match the November 30 screenshot in PARKING.md. Inspect solid and wireframe views at Preview and High. Record whether fins survive export.
+- **Visual comparisons.** Lock camera and lighting for aerial, establishing, mid-range, eye-level and close-up views. Start with seeds 0, 7 and 21. Compare 10 m, 200 m and 1 km for landmark retention. Include a familiar Kit asset for scale.
+- **Artist trial.** Time from Add Landscape to a believable terrain at the requested size, then to integration with a Kit. Targets are under one minute and within 15 minutes total. Save, reopen and edit the result. Log assistance and repairs separately from elapsed time.

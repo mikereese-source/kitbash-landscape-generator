@@ -350,7 +350,10 @@ def _erosion_update(ob, recipe, values):
     mod = landscape_modifier(ob)
     props = ob.lg
     strength = nodes.input_socket(mod, "Erosion")
+    # LG-097: a cache hit or disabled type also supersedes a queued request.
+    _pending.pop(ob.name, None)
     if not (recipe.get("erosion") and props.erosion_amount > 0):  # Amount 0: plain shape, no run
+        ob["lg_erosion_want"] = ""
         strength.value = 0.0
         return
     grid = EROSION_GRID[bool(props.final or props.ultra)]
@@ -358,6 +361,7 @@ def _erosion_update(ob, recipe, values):
     shape += [("aspect", round(props.size_x / props.size_y, 4)), ("grid", grid),
               ("erosion", json.dumps(_erosion_settings(recipe, props, grid), sort_keys=True))]
     key = hashlib.sha1(repr(shape).encode()).hexdigest()
+    ob["lg_erosion_want"] = key
     img = bpy.data.images.get(ob.get("lg_erosion_img", ""))
     if img and ob.get("lg_erosion_key") == key:
         nodes.input_socket(mod, "Erosion Map").value = img
@@ -760,9 +764,12 @@ def _pick_type(scene, context):
     ob = current_landscape(context)
     key = scene.lg_type_key
     if ob and _object_type_key(ob.lg) != key:
-        set_type(ob, key)
         if _GENERATED_NAME.match(ob.name):  # keep names the user typed
+            # LG-097: the timer looks up the object by name, so rename before scheduling.
+            _pending.pop(ob.name, None)
+            _jobs.pop(ob.name, None)
             ob.name = "Landscape_" + TYPES[key]["name"].replace(" ", "")
+        set_type(ob, key)
 
 
 class LG_OT_add_landscape(Operator):

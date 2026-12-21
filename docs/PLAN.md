@@ -1,0 +1,28 @@
+# Landscape Generator | Internal artist Alpha
+Updated 2026-12-21 | Pre-Alpha | [Session handoff](STATUS.md) | [Tickets](TICKETS.md)
+
+## What an artist should be able to do
+
+Start with a blank Blender scene, pick a landscape and fit it to the shot in under one minute using ordinary controls. Resizing from 10 m to 1 km should preserve recognizable landmarks. The next test is whether an artist can integrate the terrain with an existing Kit within 15 minutes. This internal trial comes before the packaged Alpha in LG-048.
+
+## Testing and performance (D213)
+
+Use [the four modes](TEST_PLAN.md#test-modes-lg-100) for this roadmap. Quick covers everyday smoke checks. Use Landscape during terrain development and Caves on the separate cave track. Run Full before merging to main. Keep the Blender 5.3 picker check separate.
+
+The first timed full run took 67m 54s. Landscape including both mixed checks accounted for 41m 19s. Quick targets under two minutes and Landscape targets under 20 minutes. The latter remains a goal. At the next session, [LG-101](tickets/LG-101-test-costs.md) starts with profiling T1, T50 and T22. Preserve measurements, geometry, thresholds, and failure sensitivity. Resume the artist baseline after the performance work.
+
+## Work in order
+
+1. **Capture the baseline and investigate both defects.** Use the [interactive checks](TEST_PLAN.md) on the unchanged build. Save matched views and settings before editing. Record a ticket for each reproduced defect. Confirm a fix against the same scene and a second seed. If intermittent, report what was tried and keep it open.
+2. **Finish the shape pass.** LG-093 Badlands has 40.3% of ground under 12 degrees against 25.8% in the reference. Reduce excess flats without roughening the foot of the slope. Run T1 immediately and review Hero Butte and Mounds in clay. Continue LG-094 sand and cinder, LG-095 volcanoes and LG-096 gentle terrain. Keep steep Canyon rings and finer Mesa gullies deferred.
+3. **Set the mesh budget.** Review LG-091 criteria with Mike before changing controls. Compare the 8.4M-triangle High reference with 1M and 500k candidates. Record build time, peak memory, silhouette, masks and close-up damage. The earlier 1M result covers wide and mid shots only. Select a default after checking eye level and export.
+4. **Test materials on one tile.** Use LG-083 to compare the existing Mountains shader on the new geometry with the original views. After checkpoint review, test rock, scree and snow on Mountains, layered rock and sediment on Mesa, and exposed rock and snow on Glacial Valley. Compare clay and shaded views under identical lighting. Assign visible failures to shape, mask or shader before adding detail. Megascans are for look development only.
+5. **Run an internal artist trial.** Give environment artists the same brief and an existing Kit. Observe without coaching. Record timings, manual repairs, confusing controls and whether they would keep the result. Review failures with Mike and prioritize the changes that prevent a usable shot.
+
+## After the trial
+
+Use the results to prioritize local flattening, placement and path controls. Continue LG-071 through LG-074 for tile layout, seams and cross-tile erosion before expanding materials across tiles. Keep caves independent. Use the three.js spike to test Cargo feasibility before committing to a port. Retain the formal review and packaging requirements in LG-048.
+
+## Session close
+
+Update STATUS.md with the tested revision, settings, evidence, open risks and next action. Keep implementation detail in the ticket log and record changes of direction in DECISIONS.md.

@@ -3,8 +3,9 @@
 Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the ticket files in `tickets/`, `PARKING.md` and `CODING.md`.
 
 ## Where we are
-- main = origin/main = 5fa73d9 (pushed). GROUP_VERSION 162, 51 tests (T1-T55), suite 51/51.
-- Paused by Mike on 2026-12-14 ("hold off").
+- Pre-Alpha. [Current plan](PLAN.md) governs sequencing. Mike resumed work on December 21 with LG-097.
+- Paused at Mike's request after the test-mode change. GROUP_VERSION 162, add-on 0.1.0. Blender 5.2.3 at 7404eec passed Quick 4/4 in 44s and Full 51/51 in 67m 51s. The 43 Landscape checks accounted for 40m 51s inside Full. See [mode commands](TEST_PLAN.md#test-modes-lg-100).
+- LG-097 passed headless Blender 5.3 at 200 m Preview on seeds 0 and 7. Live panel timing and Mike's visual review remain open. No node edits.
 
 ## Done recently
 - LG-090 trough walls, LG-092 rills.
@@ -12,19 +13,14 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 - LG-093 Mesa (squash a7d38ae, 2026-12-13): gully spacing varies (`channel_vary` 2.0), caprock tops carry relief (tops C), scree foot eases out (`scree_toe`, ring fix), GROUP_VERSION 162, T55, T50 Mesa talus band 28.8-33.8 deg. Boards c214-c216 signed off.
 - CODING lessons after Mesa: 5fa73d9.
 
-## Next, in Mike's order
-1. LG-093 Badlands flats (run T1 straight after; next free test T56, GROUP_VERSION 163).
-2. Clay renders of Hero Butte + Mounds.
-3. LG-094, LG-095, LG-096 (rest of the LG-082 split).
-4. LG-091 one detail level + decimation (refresh its draft Done-when with Mike first).
-5. Multi-tile LG-071 to LG-074.
-6. LG-083 materials and M7 (Megascans are look-dev only; never ship).
-7. M8 tools, then the three.js spike, then Final.
-8. Caves: a separate track after the look pass.
+## Next session
 
-## Parked (see PARKING.md)
-- Erosion not starting after a type switch: not reproduced headless; needs a repro in Mike's Blender (Toggle System Console, add Mountains 200 m Preview, switch to Mesa, wait 30 s, screenshot viewport, panel and console).
-- Thin geometry fins on Mountains.
+When Mike resumes, start [LG-101](tickets/LG-101-test-costs.md). Profile T1, T50 and T22 before adopting any shortcuts. The scratch resize experiment failed exact equivalence. Retain test thresholds and compare failure sensitivity. Then return to the artist baseline.
+1. Verify [LG-097](tickets/LG-097-erosion-picker.md) in the interactive panel on a temporary scene with the revised add-on loaded. Then investigate [LG-098](tickets/LG-098-mountain-fins.md). Follow [the test plan](TEST_PLAN.md) and preserve the original reports in [PARKING.md](PARKING.md).
+2. Resume LG-093 Badlands flats. Run T1 immediately, then review Hero Butte and Mounds. T56 and group version 163 were next available at handoff. Check again before assigning.
+3. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype and the artist trial. Multi-tile follows the trial.
+
+## Deferred
 - Steep-dome rings on Canyon.
 - Finer, shallower Mesa gullies.
 

@@ -4,8 +4,12 @@
 
 **Track:** full
 **Stage:** Build (pre-Alpha)
+**Current focus:** Test performance (D213), then interactive baseline and model realism. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
+**Last updated:** 2026-12-21
+
+### Earlier milestone record
 **Current milestone:** M5 — Cliffs, caves, stalactites (step 5.1 done; re-planned 2026-10-28, D93; 5.2 cave object next). M4 PASSED 2026-10-28 (D90, tag m4; rollback snapshots/kitbash_landscape_generator-m4-gate-2026-10-28.zip). M3 PASSED 2026-10-28 (D86, tag m3; rollback snapshots/kitbash_landscape_generator-m3-gate-2026-10-27.zip). M2 passed 2026-10-26 (D73, tag m2).
-**Last updated:** 2026-11-08
+**Recorded:** 2026-11-08
 
 ## Pre-build checklist
 - [x] Design doc approved (2026-10-22) → `DESIGN.md`
@@ -27,7 +31,7 @@ Blender 5.2 add-on. Geometry Nodes node groups do the terrain (live, non-destruc
 - Prototype: https://claude.ai/artifact/3q2sd89zXBpTX2LemT8Bd1
 - Real app / build: <artifact link or path>
 
-## Milestone plan
+## Original milestone plan
 Every plan includes an errors & edge cases milestone and a final check.
 
 **Pre-build (no add-on code until all approved)**
@@ -133,7 +137,7 @@ Every plan includes an errors & edge cases milestone and a final check.
 |-----------|-------|---------|---------------|----------------|--------------|------|
 | M1 | 6/6 PASS (T1–T4, T18, T19) | PASS, 0 must-fix, 7 notes → PARKING | Signed off 2026-10-22 | snapshots/kitbash_landscape_generator-M1-2026-10-22.zip | Yes | 2026-10-22 |
 
-## Current status
+## Kickoff history
 2026-10-22: Kickoff. Read the A.N.T. Landscape source; scale bug traced to noise sampled in world units with a fixed height and clamp. Market research done (RESEARCH.md). Mike picked research features 1–5 for v1. DESIGN.md and milestone plan drafted; awaiting approval. 2026-10-22: P2 cave spike PASSED (SPIKE_P2_CAVES.md, D9). P5 type sheet APPROVED. P3 prototype v6 published with Add button at top and cave layouts; awaiting approval, then M1 starts.
 
 ## Outside testing (Beta)

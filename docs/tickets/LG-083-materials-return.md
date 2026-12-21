@@ -1,7 +1,10 @@
 # LG-083 Back to materials: re-shoot checkpoint 1, rework checkpoint 2
 Type: spike | Milestone: Model realism | Phase: B2 Model realism | Size: S-M | Priority: P1
 Status: todo | Lane: main | Needs Blender: yes | Mike review: yes
-Depends on: LG-075, LG-076, LG-077, LG-074 | Blocks: LG-028
+Depends on: LG-075, LG-076, LG-077, LG-091 | Blocks: LG-028
+
+## Scope updated 2026-12-21
+Single-tile validation precedes the artist trial. LG-074 remains relevant for cross-tile materials. See [PLAN.md](../PLAN.md).
 
 ## Why
 Fable's view: return to materials once the masks, the erosion retune and the breakup are in on Mountains (D209).

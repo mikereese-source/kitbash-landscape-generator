@@ -68,12 +68,14 @@ def fresh_scene():
     bpy.context.scene.cursor.location = (0, 0, 0)
 
 
-def add(kind="mountains", at=(0, 0, 0), keep_water=False):
+def add(kind="mountains", at=(0, 0, 0), keep_water=False, *, square=None):
     scene = bpy.context.scene
     scene.cursor.location = at
     scene.lg_type = kind
     check(bpy.ops.landscape.add() == {'FINISHED'}, "Add Landscape did not finish")
     ob = bpy.context.view_layer.objects.active
+    if square is not None:  # Avoid eroding the default size when the next settings sync (LG-101).
+        set_test_square(ob, square)
     if not keep_water:
         ob.lg.water = False  # terrain tests read the mesh as a grid; the water sheet's 4 points aren't on it
     ob.lg.base = False  # same for the base (on by default since 2026-11-11): its side and bottom points aren't on the grid
@@ -85,9 +87,14 @@ def evaluated_points(ob):
     dg.update()
     ev = ob.evaluated_get(dg)
     me = ev.to_mesh()
+    points = mesh_points(me)
+    ev.to_mesh_clear()
+    return points
+
+
+def mesh_points(me):
     co = np.empty(len(me.vertices) * 3)
     me.vertices.foreach_get("co", co)
-    ev.to_mesh_clear()
     return co.reshape(-1, 3)
 
 
@@ -98,6 +105,13 @@ def set_size(ob, x, y=None):
 
 lg.register()
 lg._refresh_all()
+
+
+def set_test_square(ob, size):
+    # Stage both dimensions for one update, forcing fresh erosion even at the same aspect (LG-101).
+    ob.lg["size_x"] = size
+    ob.pop("lg_erosion_key", None)
+    ob.lg.size_y = size
 
 
 @test("T1", "Scale keeps the big shapes")
@@ -113,10 +127,12 @@ def _t1():
 
     for kind in lg.TYPES:
         fresh_scene()
-        ob = add(kind)
         ref = None
         for size in (10.0, 100.0, 1000.0):
-            set_size(ob, size)
+            if ref is None:
+                ob = add(kind, square=size)
+            else:
+                set_test_square(ob, size)
             z = evaluated_points(ob)[:, 2] / size
             check(np.isfinite(z).all(), f"{kind} at {size} m has broken heights")
             if ref is None:
@@ -399,7 +415,7 @@ def _t25():
 MASKS = ("lg_height", "lg_slope", "lg_curvature", "lg_flow", "lg_wear", "lg_deposit", "lg_talus", "lg_depth")
 
 
-def masks_of(ob):
+def masks_of(ob, *, with_points=False):
     lg.sync_object(ob)  # Add's first sync runs before the mesh exists; erosion runs on the next one
     dg = bpy.context.evaluated_depsgraph_get()
     dg.update()
@@ -411,8 +427,9 @@ def masks_of(ob):
             a = np.empty(len(me.vertices))
             me.attributes[name].data.foreach_get("value", a)
             out[name] = a
+    result = (out, mesh_points(me)) if with_points else out
     ev.to_mesh_clear()
-    return out
+    return result
 
 
 @test("T9", "Masks exist and are 0-1; wear and deposit vary")
@@ -2048,21 +2065,26 @@ def _t50():
             for on in (True, False):
                 rec["erosion"]["scree"] = scree if on else 0.0
                 fresh_scene()
-                ob = add(kind)
-                set_size(ob, 2048.0)
+                ob = add(kind, square=2048.0)
                 ob.lg.final = True
-                m = masks_of(ob)
-                p = evaluated_points(ob)
-                res[on] = {k: (s, t) for k, s, t in zip(map(tuple, np.rint(p[:, :2] * 4.0).astype(int).tolist()), m["lg_slope"] * 90.0, m["lg_talus"])}
+                m, p = masks_of(ob, with_points=True)
+                # Same quarter-metre XY keys and last sample per cell as the original dict (LG-101).
+                xy = np.rint(p[:, :2] * 4.0).astype(np.int32)
+                keys = xy[:, 0].astype(np.int64) << 32 | xy[:, 1].astype(np.uint32)
+                cells, last = np.unique(keys[::-1], return_index=True)
+                idx = len(keys) - 1 - last
+                res[on] = cells, m["lg_slope"][idx] * 90.0, m["lg_talus"][idx]
         finally:
             rec["erosion"]["scree"] = scree
             for k in ("breakup", "crest", "rock"):
                 rec.pop(k, None)
             rec.update(kept)
-        keys = sorted(set(res[True]) & set(res[False]))
-        check(len(keys) > 0.99 * len(res[True]), f"{kind}: with and without rockfall should be the same points by position ({len(keys):,} of {len(res[True]):,})")
-        s_on, t_on = (np.array([res[True][k][i] for k in keys]) for i in (0, 1))
-        s_off, t_off = (np.array([res[False][k][i] for k in keys]) for i in (0, 1))
+        cells_on, slopes_on, talus_on = res[True]
+        cells_off, slopes_off, talus_off = res[False]
+        keys, i, j = np.intersect1d(cells_on, cells_off, assume_unique=True, return_indices=True)
+        check(len(keys) > 0.99 * len(cells_on), f"{kind}: with and without rockfall should be the same points by position ({len(keys):,} of {len(cells_on):,})")
+        s_on, t_on = slopes_on[i], talus_on[i]
+        s_off, t_off = slopes_off[j], talus_off[j]
         cover, rest = 100.0 * float((t_on > 0.5).mean()), float(np.median(s_on[t_on > 0.5]))
         scree_on, scree_off = (100.0 * float(((s >= 30.0) & (s < 38.0)).mean()) for s in (s_on, s_off))
         o60_on, o60_off = (100.0 * float((s > 60.0).mean()) for s in (s_on, s_off))

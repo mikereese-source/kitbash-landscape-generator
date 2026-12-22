@@ -4,8 +4,8 @@
 
 **Track:** full
 **Stage:** Build (pre-Alpha)
-**Current focus:** Test performance (D213), then interactive baseline and model realism. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
-**Last updated:** 2026-12-21
+**Current focus:** LG-101 review (D213), then interactive baseline and model realism. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
+**Last updated:** 2026-12-22
 
 **Roadmap (D214):** After single-tile material validation, finish M7b drag-to-expand and blending before the internal artist trial. Cross-tile materials follow the trial.
 

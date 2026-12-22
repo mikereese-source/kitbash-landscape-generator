@@ -1,5 +1,5 @@
 # Landscape Generator | Internal artist Alpha
-Updated 2026-12-21 | Pre-Alpha | [Session handoff](STATUS.md) | [Tickets](TICKETS.md)
+Updated 2026-12-22 | Pre-Alpha | [Session handoff](STATUS.md) | [Tickets](TICKETS.md)
 
 ## What an artist should be able to do
 
@@ -9,7 +9,7 @@ Start with a blank Blender scene, pick a landscape and fit it to the shot in und
 
 Use [the four modes](TEST_PLAN.md#test-modes-lg-100) for this roadmap. Quick covers everyday smoke checks. Use Landscape during terrain development and Caves on the separate cave track. Run Full before merging to main. Keep the Blender 5.3 picker check separate.
 
-The first timed full run took 67m 54s. Landscape including both mixed checks accounted for 41m 19s. Quick targets under two minutes and Landscape targets under 20 minutes. The latter remains a goal. At the next session, [LG-101](tickets/LG-101-test-costs.md) starts with profiling T1, T50 and T22. Preserve measurements, geometry, thresholds, and failure sensitivity. Resume the artist baseline after the performance work.
+The first timed full run took 67m 54s. Landscape including both mixed checks accounted for 41m 19s. Quick targets under two minutes and Landscape targets under 20 minutes. The latter remains a goal. [LG-101](tickets/LG-101-test-costs.md) saved 197.44 seconds across T1 and T50 in paired measurements. T22 retains its existing checks. Resume the artist baseline after Mike reviews the performance work.
 
 ## Work in order
 

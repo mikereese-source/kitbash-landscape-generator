@@ -5,7 +5,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 ## Where we are
 - Pre-Alpha. [Current plan](PLAN.md) governs sequencing. Mike resumed work on December 21 with LG-097.
 - LG-101 merged in 209c37c with Mike's approval. Blender 5.2.3 Full passed 51/51 in 62m 51s on bc956e3. Landscape accounted for 36m 58s inside Full. The 20-minute goal remains open. No add-on changes. GROUP_VERSION 162, add-on 0.1.0.
-- LG-097 passed headless Blender 5.3 at 200 m Preview on seeds 0 and 7. Live panel timing and Mike's visual review remain open. No node edits.
+- LG-097 passed headless Blender 5.3 at 200 m Preview on seeds 0 and 7. Live seed 0 passed on a808a1f. Mesa took 9.45 s after Mountains and 13.29 s during Mountains. Both matched fresh Mesa and held at 30 s. Mike approved the live results on 2026-12-22. No node edits.
 
 ## Done recently
 - LG-090 trough walls, LG-092 rills.
@@ -17,7 +17,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 
 Resume the artist baseline. [LG-101](tickets/LG-101-test-costs.md) is complete.
 
-1. Verify [LG-097](tickets/LG-097-erosion-picker.md) in the interactive panel on a temporary scene with the revised add-on loaded. Then investigate [LG-098](tickets/LG-098-mountain-fins.md). Follow [the test plan](TEST_PLAN.md) and preserve the original reports in [PARKING.md](PARKING.md).
+1. Investigate [LG-098](tickets/LG-098-mountain-fins.md). Follow [the test plan](TEST_PLAN.md) and preserve the original reports in [PARKING.md](PARKING.md).
 2. Review [LG-102](tickets/LG-102-tile-prototype.md) with Mike after the two defects. Prototype the tile join before returning to shape work.
 3. Resume LG-093 Badlands flats. Run T1 immediately, then review Hero Butte and Mounds in clay and with a reference material. T56 and group version 163 were next available at handoff. Check again before assigning.
 4. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).

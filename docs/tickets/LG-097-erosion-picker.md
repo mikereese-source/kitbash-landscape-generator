@@ -1,6 +1,6 @@
 # LG-097 Erosion disappears after type selection
 Type: bug | Milestone: Model realism | Phase: B2 | Size: S | Priority: P1
-Status: in progress | Lane: main | Needs Blender: yes | Mike review: yes
+Status: done | Lane: main | Needs Blender: yes | Mike review: yes
 Depends on: none | Blocks: LG-102, internal artist trial
 
 ## Why
@@ -29,3 +29,7 @@ Use Blender 5.3 factory startup, background mode. Run tests/test_erosion_picker.
 - 2026-12-21 Seed 7, same tile and settings. Switching during and after Mountains matched all 1,052,676 RGBA values of fresh Mesa (8e8179e1). Canyon, Badlands and Glacial completed. Switching from active Canyon to Dunes preserved a custom name and zero strength. These were manual timer ticks in background Blender. Live UI and Mike review remain open.
 - 2026-12-21 Merged in d8c61a6. Remains in progress pending live review. Use the picker operator for regressions because set_type alone skips automatic renaming.
 - 2026-12-22 D215. Live verification precedes the early tile prototype.
+- 2026-12-22 Review requested on a808a1f (fix d8c61a6). Mike authorized a separate visible 5.3.0 factory session with the shared lock. Add-on 0.1.0, Preview 200 m square, seed 0, default controls. Automated the panel picker operator in a live viewport with native app timers. No manual clicks or manual erosion ticks.
+- Mountains completed in 13.27 s. Mesa settled in 9.45 s after Mountains and 13.29 s when picked during its active worker. The quick return through Canyon was immediate. All three matched fresh Mesa (9.97 s, 52b3f951) across all 1,052,676 RGBA channel values. Both switch cases held strength 1 and identical completion/30 s screenshots. Times start after the picker operator returns and measure completion, not first visible response.
+- Canyon 9.12 s, Badlands 8.22 s and Glacial Valley 10.37 s each received the requested key. Dunes stayed at zero after queued Canyon and preserved Custom terrain. PASS. Screenshots and live1.log stay in apps/lg-097-live/docs/realism/LG-097_scratch/. Blender wrote Windows Temp/quit.blend on exit. Isolate the recovery path for future live checks.
+- 2026-12-22 Done. Mike approved the live results in af4140b for the fix merged in d8c61a6. Test picker renames with the real operator and timer. Direct type changes missed this defect.

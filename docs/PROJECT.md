@@ -4,7 +4,7 @@
 
 **Track:** full
 **Stage:** Build (pre-Alpha)
-**Current focus:** Interactive baseline and model realism, starting with LG-097 and LG-098. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
+**Current focus:** LG-098 Mountains geometry investigation. LG-097 passed live review. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
 **Last updated:** 2026-12-22
 
 **Roadmap (D214, D215):** Prototype a two-tile join after LG-097 and LG-098. Review clay and reference materials together during the shape pass. After mesh budgeting and single-tile material validation, finish M7b and basic local edits before the internal artist trial. Measure responsiveness throughout. Cross-tile materials follow the trial.

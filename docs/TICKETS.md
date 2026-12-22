@@ -6,7 +6,7 @@ Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the n
 
 | ID | Title | Status | Priority | Lane |
 |---|---|---|---|---|
-| [LG-097](tickets/LG-097-erosion-picker.md) | Erosion after type selection | in progress | P1 | main |
+| [LG-097](tickets/LG-097-erosion-picker.md) | Erosion after type selection | done | P1 | main |
 | [LG-098](tickets/LG-098-mountain-fins.md) | Inspect thin Mountains walls | ready | P1 | main |
 | [LG-099](tickets/LG-099-test-timing.md) | Show headless test progress and timing | done | P2 | main |
 | [LG-100](tickets/LG-100-test-modes.md) | Separate landscape and cave runs | done | P1 | main |

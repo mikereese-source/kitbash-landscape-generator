@@ -7,7 +7,7 @@
 **Current focus:** Interactive baseline and model realism, starting with LG-097 and LG-098. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
 **Last updated:** 2026-12-22
 
-**Roadmap (D214):** After single-tile material validation, finish M7b drag-to-expand and blending before the internal artist trial. Cross-tile materials follow the trial.
+**Roadmap (D214, D215):** Prototype a two-tile join after LG-097 and LG-098. Review clay and reference materials together during the shape pass. After mesh budgeting and single-tile material validation, finish M7b and basic local edits before the internal artist trial. Measure responsiveness throughout. Cross-tile materials follow the trial.
 
 ### Earlier milestone record
 **Current milestone:** M5 — Cliffs, caves, stalactites (step 5.1 done; re-planned 2026-10-28, D93; 5.2 cave object next). M4 PASSED 2026-10-28 (D90, tag m4; rollback snapshots/kitbash_landscape_generator-m4-gate-2026-10-28.zip). M3 PASSED 2026-10-28 (D86, tag m3; rollback snapshots/kitbash_landscape_generator-m3-gate-2026-10-27.zip). M2 passed 2026-10-26 (D73, tag m2).

@@ -1,6 +1,6 @@
 # Ticket board
 
-Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. LG-071 through LG-074 follow LG-083. Complete drag-to-expand, blending and shared erosion before the internal artist trial (D214).
+Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. LG-071 through LG-074 follow LG-083. Prototype the tile join in LG-102 after LG-097 and LG-098, before resuming LG-093. Complete M7b and LG-103 before the artist trial (D215).
 
 ## Active work
 
@@ -11,6 +11,8 @@ Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the n
 | [LG-099](tickets/LG-099-test-timing.md) | Show headless test progress and timing | done | P2 | main |
 | [LG-100](tickets/LG-100-test-modes.md) | Separate landscape and cave runs | done | P1 | main |
 | [LG-101](tickets/LG-101-test-costs.md) | Profile T1, T50 and T22 | done | P2 | main |
+| [LG-102](tickets/LG-102-tile-prototype.md) | Architecture review and two-tile prototype | todo | P1 | main |
+| [LG-103](tickets/LG-103-local-edits.md) | Basic local edits for Kit placement | todo | P1 | main |
 
 ## Historical planning notes
 Every ticket in plan order (D201). Rules and template: [tickets/README.md](tickets/README.md). Phases follow the demo path
@@ -140,7 +142,7 @@ Models before materials (D208). Order is the review's, most lift first: masks, e
 | [LG-095](tickets/LG-095-volcanoes.md) | Volcanoes: Volcano erosion, Caldera rim, Volcanic cones | B2 Model realism | Realism | todo | M | P2 | side | yes | types.json; nodes.py; node_groups.blend; erosion.py; __init__.py; run_tests.py | LG-094 |
 | [LG-096](tickets/LG-096-gentle-types.md) | Gentle types: Hills, Riverbed, Seabed, Crater, Cliffs headland | B2 Model realism | Realism | todo | M | P2 | side | yes | types.json; nodes.py; node_groups.blend; __init__.py; run_tests.py | - |
 | [LG-091](tickets/LG-091-one-level-decimate.md) | One detail level and a decimation pass | B2 Model realism | Realism | todo | L | P1 | main | yes | __init__.py; nodes.py; node_groups.blend; export.py; run_tests.py | LG-090, LG-092, LG-082 |
-| [LG-071](tickets/LG-071-tiles-design.md) | Multi-tile landscapes: drag-to-expand and blending design | F2 Multi-tile | M7b | todo | S | P2 | main | no | PLAN-tiles.md | LG-091, LG-083 |
+| [LG-071](tickets/LG-071-tiles-design.md) | Multi-tile landscapes: drag-to-expand and blending design | F2 Multi-tile | M7b | todo | S | P2 | main | no | PLAN-tiles.md | LG-091, LG-083, LG-102 |
 | [LG-072](tickets/LG-072-tiles-build.md) | Multi-tile landscapes: drag-to-expand and seams | F2 Multi-tile | M7b | todo | L | P2 | main | yes | nodes.py; __init__.py; types.json; run_tests.py | LG-071 |
 | [LG-073](tickets/LG-073-tiles-erosion.md) | Multi-tile landscapes: erosion across tiles | F2 Multi-tile | M7b | todo | M | P2 | main | yes | erosion.py; nodes.py; run_tests.py | LG-072 |
 | [LG-074](tickets/LG-074-m7b-gate.md) | M7b multi-tile gate before artist trial | F2 Multi-tile | M7b | todo | S-M | P1 | main | yes | run_tests.py | LG-073 |

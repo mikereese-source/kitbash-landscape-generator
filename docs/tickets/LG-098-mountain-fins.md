@@ -1,7 +1,7 @@
 # LG-098 Thin wall geometry on Mountains
 Type: bug | Milestone: Model realism | Phase: B2 | Size: M | Priority: P1
 Status: ready | Lane: main | Needs Blender: yes | Mike review: yes
-Depends on: none | Blocks: internal artist trial
+Depends on: none | Blocks: LG-102, internal artist trial
 
 ## Why
 Three fins reported on November 30 may compromise a production mesh.
@@ -18,3 +18,4 @@ Start with the November 30 reference under docs/realism/notes. Keep the initial 
 
 ## Log
 - 2026-12-21 D212. Ready for the next geometry investigation after LG-097.
+- 2026-12-22 D215. Resolve the Mountains investigation before prototyping the join.

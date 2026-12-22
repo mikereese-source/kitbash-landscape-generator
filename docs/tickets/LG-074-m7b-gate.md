@@ -1,7 +1,7 @@
 # LG-074 M7b multi-tile gate
 Type: gate | Milestone: M7b | Phase: F2 Multi-tile | Size: S-M | Priority: P1
 Status: todo | Lane: main | Needs Blender: yes | Mike review: yes
-Depends on: LG-073 | Blocks: internal artist trial
+Depends on: LG-073 | Blocks: LG-103, internal artist trial
 
 ## Why
 Close the multi-tile milestone.
@@ -21,3 +21,4 @@ Also read docs/tickets/README.md (rules every ticket follows).
 ## Log
 - 2026-11-09 created (D203)
 - 2026-12-21 D214. Mike moved the multi-tile gate ahead of the artist trial so artists can evaluate the complete workflow.
+- 2026-12-22 D215. Basic local edits follow the tile gate and precede the trial.

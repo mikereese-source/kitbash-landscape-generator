@@ -1,7 +1,7 @@
 # LG-097 Erosion disappears after type selection
 Type: bug | Milestone: Model realism | Phase: B2 | Size: S | Priority: P1
 Status: in progress | Lane: main | Needs Blender: yes | Mike review: yes
-Depends on: none | Blocks: internal artist trial
+Depends on: none | Blocks: LG-102, internal artist trial
 
 ## Why
 The November 30 report in PARKING.md affects ordinary type changes. The original background check skipped the picker rename.
@@ -28,3 +28,4 @@ Use Blender 5.3 factory startup, background mode. Run tests/test_erosion_picker.
 - 2026-12-21 Reproduced on 89408f7 in Blender 5.3.0, 200 m Preview, seed 0. The old queue used Landscape_Mountains after rename and Mesa stayed at zero. On 60910eb Mesa reached 1 in 9.62 s (52b3f951), cached return was immediate, Dunes stayed at zero, and active Glacial to Badlands took 9.22 s (f7d8f704). Blender 5.2.3 Full passed 51/51.
 - 2026-12-21 Seed 7, same tile and settings. Switching during and after Mountains matched all 1,052,676 RGBA values of fresh Mesa (8e8179e1). Canyon, Badlands and Glacial completed. Switching from active Canyon to Dunes preserved a custom name and zero strength. These were manual timer ticks in background Blender. Live UI and Mike review remain open.
 - 2026-12-21 Merged in d8c61a6. Remains in progress pending live review. Use the picker operator for regressions because set_type alone skips automatic renaming.
+- 2026-12-22 D215. Live verification precedes the early tile prototype.

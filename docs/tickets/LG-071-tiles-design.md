@@ -1,7 +1,7 @@
 # LG-071 Multi-tile landscapes: design
 Type: docs | Milestone: M7b | Phase: F2 Multi-tile | Size: S | Priority: P2
 Status: todo | Lane: main | Needs Blender: no | Mike review: yes
-Depends on: LG-091, LG-083 | Blocks: LG-072
+Depends on: LG-091, LG-083, LG-102 | Blocks: LG-072
 
 ## Why
 Competitors let artists build one landscape from several parts: two volcanoes side by side, mountains next to a plain (Mike, 2026-11-09, World Creator volcano shot). Start simple, after the single tile looks right.
@@ -24,3 +24,4 @@ Also read docs/tickets/README.md (rules every ticket follows).
 - 2026-11-09 created (D203)
 - 2026-11-25 Mike: multi-tile (LG-071 to LG-074) moves before materials, after LG-091
 - 2026-12-21 D214. Mike requested drag-to-expand. Design after LG-083 and complete M7b before the artist trial.
+- 2026-12-22 D215. Use LG-102 measurements to specify how expansion affects existing landmarks and pending tile updates.

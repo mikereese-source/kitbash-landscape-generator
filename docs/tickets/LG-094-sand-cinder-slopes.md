@@ -22,3 +22,4 @@ Also read docs/tickets/README.md (rules every ticket follows) and docs/CODING.md
 
 ## Log
 - 2026-11-28 created: LG-082 split into four tickets (Mike: "Yes, as drafted")
+- 2026-12-22 D215. Pair clay and reference-material views with a real-world reference and a Kit asset where useful. Follow TEST_PLAN.md for performance checks.

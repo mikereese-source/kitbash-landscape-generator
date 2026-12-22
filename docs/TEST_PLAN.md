@@ -79,6 +79,26 @@ Verify Quick is a subset of Landscape and that Landscape and Caves are disjoint 
 
 Run T18, T19, T7a and T24 with LG_ONLY. Each selected test must print its ID and name before running, followed by its outcome and elapsed seconds. Check that skipped tests stay silent. Exercise a deliberate failure in isolation and verify the traceback, continuation, summary and exit status.
 
+## Performance checks (D215)
+
+Record hardware, Blender and add-on versions, revision, terrain, size, seed, detail and cache state. Start with 200 m Preview. Repeat each measurement and report typical and worst observations. Recheck at the prototype, mesh, material, tile and local editing milestones. Record peak memory and build time when comparing mesh or tile counts.
+
+| Proposed target | Measure in the live viewport |
+|---|---|
+| Under 100 ms | Slider input to first visible response |
+| Under 1 second | Add Landscape to first visible terrain |
+| Under 3 seconds | Release to the first updated erosion preview for that selection |
+
+Validate these targets on representative artist hardware. Record full erosion completion separately. Headless timings do not measure viewport latency.
+
+## Two-tile prototype (LG-102)
+
+Save Mountains alone with a Kit building on a marked ridge. Extend into Rolling Hills with the source seed and world transform held fixed. Compare heights at the building footprint, crest and valley outside the transition. Inspect the join at different blend widths, trace a channel across it and compare before and after shared erosion. Log displacement in metres. Rename a tile during a pending update and verify the intended tile receives the latest result. Record any behavior the prototype cannot demonstrate.
+
+## Local edits (LG-103)
+
+Flatten a building footprint to a picked elevation, smooth a transition and raise and lower terrain with two falloff settings. Compare against an unedited version at identical procedural settings. Check the affected area, untouched surroundings and a tile boundary. Change a procedural control, save, reopen and verify that the edits persist and remain adjustable.
+
 ## Multi-tile walkthrough (LG-074)
 
 Start with Mountains. Drag an exposed edge to continue Mountains, then expand from a different edge into Rolling Hills. Change Blend Width in the viewport. Check that the source settings stay intact, the seam blends naturally and erosion channels cross the boundary. Save and reopen the layout, then edit one tile independently. Record the settings and matched views for review.
@@ -89,5 +109,5 @@ Record Blender and add-on versions, revision, seed, size, detail, controls and e
 
 - **Switching erosion.** In a fresh Blender 5.3 session add Mountains at 200 m, Preview. Switch to Mesa and capture at 30 seconds and on completion. Compare with a fresh Mesa at identical settings. Repeat while Mountains is processing and after it finishes. Check Canyon, Badlands and Glacial. Distinguish delayed completion from a lost request. The last selected type must receive its own result.
 - **Thin walls.** Recreate Mountains at 200 m Preview, height 40 m, spacing 80 m, roughness 55%, sharpness 59.46%, ridge width 0.60 and wall depth 0.50. Match the November 30 screenshot in PARKING.md. Inspect solid and wireframe views at Preview and High. Record whether fins survive export.
-- **Visual comparisons.** Lock camera and lighting for aerial, establishing, mid-range, eye-level and close-up views. Start with seeds 0, 7 and 21. Compare 10 m, 200 m and 1 km for landmark retention. Include a familiar Kit asset for scale.
-- **Artist trial.** After LG-074, ask artists to extend the terrain into another landscape type and blend the two without coaching. Record whether they discover the edge handle, how they adjust the transition and where they need help. Time from Add Landscape to a believable terrain at the requested size, then to integration with a Kit. Targets are under one minute and within 15 minutes total. Save, reopen and edit the result. Log assistance and repairs separately from elapsed time.
+- **Visual comparisons.** Lock camera and lighting for aerial, establishing, mid-range, eye-level and close-up views. Start with seeds 0, 7 and 21. Compare 10 m, 200 m and 1 km for landmark retention. Compare matched clay and simple reference-material views beside a real-world reference. Include a familiar Kit asset for scale when appropriate. Use Megascans only for look development.
+- **Artist trial.** After LG-074 and LG-103, ask artists to extend and blend two terrain types, prepare ground for a Kit building and place it without coaching. Record whether they discover the edge handle, how they adjust the transition and where they need help. Time from Add Landscape to a believable terrain at the requested size, then to integration with a Kit. Targets are under one minute and within 15 minutes total. Save, reopen and edit the result. Log assistance and repairs separately from elapsed time.

@@ -8,7 +8,7 @@ import bpy
 from . import erosion, features
 
 GROUP_NAME = "KB Landscape Core"
-GROUP_VERSION = 162  # bump when the tree changes so old files rebuild it
+GROUP_VERSION = 164  # bump when the tree changes so old files rebuild it
 # Bedrock breakup (LG-077), as shares of a block's width: face step, tilt and joint bevel.
 BK_STEP, BK_TILT, BK_EDGE = 0.06, 0.5, 0.15
 MESA_TOPS = (0.048, 0.0018, 0.0043)  # Mesa caprock relief as shares of the height: swell, joint depth, knob height (LG-093 c215, Mike: "C")
@@ -1460,38 +1460,95 @@ def _build(ng, recipe):
             fl_draw = smooth(math('DIVIDE', fl_size, spacing), 2.5, 3.0)  # a size the mesh can't draw is left out: Preview keeps the 16 m rills
             fl_sum = math('ADD', fl_sum, math('MULTIPLY', fl_r, math('MULTIPLY', fl_draw, fl_depth)))
         total = math('ADD', total, math('MULTIPLY', fl_sum, fl_on))
+    side_x = math('MULTIPLY', nrm.outputs["X"], side)
+    side_y = math('MULTIPLY', nrm.outputs["Y"], side)
+    detail_geo, detail_height = shape, total
+    if recipe == 1:
+        # LG-098: share the expensive bedrock fields across both statistics, ray target and fallback.
+        mountain_detail = N.new('GeometryNodeCaptureAttribute')
+        mountain_detail.domain = 'POINT'
+        L.new(shape, mountain_detail.inputs["Geometry"])
+        for field_name, field_value in (("Height", total), ("DX", side_x), ("DY", side_y)):
+            mountain_detail.capture_items.new('FLOAT', field_name)
+            L.new(field_value, mountain_detail.inputs[field_name])
+        detail_geo = mountain_detail.outputs["Geometry"]
+        detail_height = mountain_detail.outputs["Height"]
+        side_x, side_y = mountain_detail.outputs["DX"], mountain_detail.outputs["DY"]
+
     # Stretch again so Height stays the exact relief.
     stats2 = N.new('GeometryNodeAttributeStatistic')
     stats2.data_type = 'FLOAT'
     stats2.domain = 'POINT'
-    L.new(shape, stats2.inputs["Geometry"])
-    L.new(total, stats2.inputs["Attribute"])
+    L.new(detail_geo, stats2.inputs["Geometry"])
+    L.new(detail_height, stats2.inputs["Attribute"])
     L.new(inner, stats2.inputs["Selection"])
     lo2, hi2 = stats2.outputs["Min"], stats2.outputs["Max"]
-    final_z = math('MULTIPLY', math('DIVIDE', math('SUBTRACT', total, lo2), math('MAXIMUM', math('SUBTRACT', hi2, lo2), 1e-6)),
+    final_z = math('MULTIPLY', math('DIVIDE', math('SUBTRACT', detail_height, lo2), math('MAXIMUM', math('SUBTRACT', hi2, lo2), 1e-6)),
                    math('MULTIPLY', inp["Height"], ref))
     if cr_type:
         # Stretch as without the lift, then ease only the ground above its height ramp back to Height: stretching it all squeezed the rest 3% (LG-086 cp2 Log).
         stats3 = N.new('GeometryNodeAttributeStatistic')
         stats3.data_type = 'FLOAT'
         stats3.domain = 'POINT'
-        L.new(shape, stats3.inputs["Geometry"])
-        L.new(math('SUBTRACT', total, cr_cap.outputs["Lift"]), stats3.inputs["Attribute"])
+        L.new(detail_geo, stats3.inputs["Geometry"])
+        L.new(math('SUBTRACT', detail_height, cr_cap.outputs["Lift"]), stats3.inputs["Attribute"])
         L.new(inner, stats3.inputs["Selection"])
         hi3 = math('MAXIMUM', stats3.outputs["Max"], math('ADD', lo2, 1e-6))
-        z_free = math('MULTIPLY', math('DIVIDE', math('SUBTRACT', total, lo2), math('SUBTRACT', hi3, lo2)), er_m)
+        z_free = math('MULTIPLY', math('DIVIDE', math('SUBTRACT', detail_height, lo2), math('SUBTRACT', hi3, lo2)), er_m)
         z_over = math('MULTIPLY', math('DIVIDE', math('SUBTRACT', hi2, lo2), math('SUBTRACT', hi3, lo2)), er_m)
         cr_knee = math('MULTIPLY', er_m, CR_HIGH[0])
         cr_u = math('MINIMUM', math('MAXIMUM', math('DIVIDE', math('SUBTRACT', z_free, cr_knee), math('MAXIMUM', math('SUBTRACT', z_over, cr_knee), 1e-6)), 0.0), 1.0)
         final_z = math('SUBTRACT', z_free, math('MULTIPLY', math('SUBTRACT', z_over, er_m), math('MULTIPLY', cr_u, cr_u)))
     offset2 = N.new('ShaderNodeCombineXYZ')
-    L.new(math('MULTIPLY', nrm.outputs["X"], side), offset2.inputs["X"])
-    L.new(math('MULTIPLY', nrm.outputs["Y"], side), offset2.inputs["Y"])
+    L.new(side_x, offset2.inputs["X"])
+    L.new(side_y, offset2.inputs["Y"])
     L.new(math('SUBTRACT', final_z, hz.outputs["Z"]), offset2.inputs["Z"])
     setpos2 = N.new('GeometryNodeSetPosition')
-    L.new(shape, setpos2.inputs["Geometry"])
+    L.new(detail_geo, setpos2.inputs["Geometry"])
     L.new(offset2.outputs[0], setpos2.inputs["Offset"])
     out_geo = setpos2.outputs[0]
+    if recipe == 1:
+        # LG-098: keep the top of displaced rock on the original XY grid. Limiting the sideways
+        # push instead softened the summits (T49/T51). A ray missing an edge keeps its vertex height.
+        summit_ray = N.new('GeometryNodeRaycast')
+        summit_ray.data_type = 'FLOAT'
+        L.new(setpos2.outputs[0], summit_ray.inputs["Target Geometry"])
+        ray_top = math('ADD', er_m, spacing)
+        grid_x, grid_y = inner_at.outputs["X"], inner_at.outputs["Y"]
+        L.new(vec(grid_x, grid_y, ray_top), summit_ray.inputs["Source Position"])
+        summit_ray.inputs["Ray Direction"].default_value = (0.0, 0.0, -1.0)
+        L.new(math('ADD', ray_top, spacing), summit_ray.inputs["Ray Length"])
+        summit_hit = N.new('ShaderNodeSeparateXYZ')
+        L.new(summit_ray.outputs["Hit Position"], summit_hit.inputs[0])
+        summit_z = N.new('GeometryNodeSwitch')
+        summit_z.input_type = 'FLOAT'
+        L.new(summit_ray.outputs["Is Hit"], summit_z.inputs["Switch"])
+        L.new(summit_hit.outputs["Z"], summit_z.inputs["True"])
+        L.new(final_z, summit_z.inputs["False"])
+        projected = N.new('GeometryNodeSetPosition')
+        L.new(detail_geo, projected.inputs["Geometry"])
+        L.new(vec(grid_x, grid_y, summit_z.outputs[0]), projected.inputs["Position"])
+
+        # A peak can land between samples. Restore the requested relief before masks and cave cuts.
+        summit_range = N.new('GeometryNodeAttributeStatistic')
+        summit_range.data_type = 'FLOAT'
+        summit_range.domain = 'POINT'
+        L.new(projected.outputs[0], summit_range.inputs["Geometry"])
+        L.new(hz.outputs["Z"], summit_range.inputs["Attribute"])
+        summit_low = summit_range.outputs["Min"]
+        summit_span = math('SUBTRACT', summit_range.outputs["Max"], summit_low)
+        summit_unit = math('DIVIDE', math('SUBTRACT', hz.outputs["Z"], summit_low), math('MAXIMUM', summit_span, 1e-6))
+        restored = N.new('GeometryNodeSetPosition')
+        L.new(projected.outputs[0], restored.inputs["Geometry"])
+        L.new(vec(grid_x, grid_y, math('MULTIPLY', summit_unit, er_m)), restored.inputs["Position"])
+
+        # The padded erosion sample is already a plain grid. Keep it independent of projection.
+        mountain_surface = N.new('GeometryNodeSwitch')
+        mountain_surface.input_type = 'GEOMETRY'
+        L.new(math('GREATER_THAN', inp["Pad Cells"], 0.0), mountain_surface.inputs["Switch"])
+        L.new(setpos2.outputs[0], mountain_surface.inputs["True"])
+        L.new(restored.outputs[0], mountain_surface.inputs["False"])
+        out_geo = mountain_surface.outputs[0]
     if recipe == 6:  # Mesa with Floor off: drop the floor, marked on the flat grid from the shape (lg_cut)
         cut_at = N.new('GeometryNodeInputNamedAttribute')
         cut_at.data_type = 'BOOLEAN'

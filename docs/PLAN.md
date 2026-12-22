@@ -9,7 +9,7 @@ Start with a blank Blender scene, pick a landscape and fit it to the shot in und
 
 Use [the four modes](TEST_PLAN.md#test-modes-lg-100) for this roadmap. Quick covers everyday smoke checks. Use Landscape during terrain development and Caves on the separate cave track. Run Full before merging to main. Keep the Blender 5.3 picker check separate.
 
-The first timed full run took 67m 54s. Landscape including both mixed checks accounted for 41m 19s. Quick targets under two minutes and Landscape targets under 20 minutes. The latter remains a goal. [LG-101](tickets/LG-101-test-costs.md) saved 197.44 seconds across T1 and T50 in paired measurements. T22 retains its existing checks. The 43 Landscape checks accounted for 36m 58s in the full run at bc956e3. LG-101 merged in 209c37c. Resume the artist baseline.
+The first timed full run took 67m 54s. Landscape including both mixed checks accounted for 41m 19s. Quick targets under two minutes and Landscape targets under 20 minutes. The latter remains a goal. [LG-101](tickets/LG-101-test-costs.md) saved 197.44 seconds across T1 and T50 in paired measurements. T22 retains its existing checks. The 43 Landscape checks accounted for 36m 58s in the full run at bc956e3. LG-101 merged in 209c37c. LG-097 passed live review. [LG-098](tickets/LG-098-mountain-fins.md) passed 52/52 on 032864e in 65m 43s. The 44 Landscape tests accounted for 39m 03s. Review the Mountains fix with Mike before LG-102.
 
 At each relevant milestone, follow the [performance checks](TEST_PLAN.md#performance-checks-d215). Validate the proposed interaction targets on representative hardware before treating them as release limits.
 

@@ -2615,6 +2615,61 @@ def _t55():
             f"seed 7 scree foot {foot:.4f} deg (scree_toe off {foot_off:.4f})")
 
 
+def check_mountain_surface(mesh, expected, label):
+    mesh.calc_loop_triangles()
+    count = len(mesh.loop_triangles)
+    check(count == expected, f"{label}: {count} triangles, expected {expected}")
+    xyz = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+    mesh.vertices.foreach_get("co", xyz)
+    xy = xyz.reshape(-1, 3)[:, :2]
+    indices = np.empty(count * 3, dtype=np.int32)
+    mesh.loop_triangles.foreach_get("vertices", indices)
+    triangles = indices.reshape(-1, 3)
+    # Bound temporary storage at High. Positive projected area excludes folds and vertical fins.
+    bad = 0
+    for start in range(0, count, 250000):
+        a, b, c = xy[triangles[start:start + 250000]].transpose(1, 0, 2)
+        ab, ac = b - a, c - a
+        area2 = ab[:, 0] * ac[:, 1] - ab[:, 1] * ac[:, 0]
+        bad += np.count_nonzero(~(area2 > 0))
+    check(bad == 0, f"{label}: {bad} reversed or collapsed triangles")
+
+
+@test("T56", "Mountains: no folded top triangles at Preview, High or after Preview PLY export")
+def mountain_fins():
+    import tempfile
+
+    fresh_scene()
+    ob = add("mountains", square=200.0)
+    ob.lg.ultra = False
+    for seed in (0, 7, 21):
+        ob.lg.seed = seed
+        for high, cells in ((False, 512), (True, 2048)):
+            ob.lg.final = high
+            lg.sync_object(ob)
+            dg = bpy.context.evaluated_depsgraph_get()
+            dg.update()
+            expected = 2 * cells * cells
+            check_mountain_surface(ob.evaluated_get(dg).data, expected, f"seed {seed}, {cells} cells")
+            if seed == 0 and not high:
+                # Export can split the same quads along the other diagonal (LG-098).
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = os.path.join(tmp, "mountains.ply")
+                    bpy.ops.object.select_all(action='DESELECT')
+                    ob.select_set(True)
+                    result = bpy.ops.wm.ply_export(filepath=path, export_selected_objects=True,
+                                                   apply_modifiers=True, export_triangulated_mesh=True,
+                                                   export_normals=False)
+                    check(result == {'FINISHED'}, "PLY export failed")
+                    check(bpy.ops.wm.ply_import(filepath=path, merge_verts=False) == {'FINISHED'}, "PLY import failed")
+                    imported = bpy.context.object
+                    check(imported != ob, "Expected a new PLY object")
+                    check_mountain_surface(imported.data, expected, "seed 0 Preview PLY")
+                    bpy.data.objects.remove(imported, do_unlink=True)
+                    bpy.context.view_layer.objects.active = ob
+    return "zero folds, seeds 0/7/21 at both resolutions and seed 0 Preview PLY"
+
+
 print("\n=== KitBash Landscape Generator tests ===")
 for tid, name, ok, detail in RESULTS:
     print(f"{'PASS' if ok else 'FAIL'}  {tid:4} {name}: {detail}")

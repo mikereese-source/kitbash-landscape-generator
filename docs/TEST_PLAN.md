@@ -67,9 +67,9 @@ LG_SUITE=full bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P
 | Mode | Current scope | Use |
 |---|---|---|
 | Quick | T18, T19, T7a, T24 | Add, list, type keys and prebuilt groups. Target under two minutes. |
-| Landscape | 43 tests including T30 and T41 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
+| Landscape | 44 tests including T30, T41 and T56 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
 | Caves | T14, T15, T31, T32, T33, T35, T36, T37 | Standalone caves. Also run T30 and T41 when the integration changes. |
-| Full (default) | All 51 registered tests | Required before merging to main and at integration and release gates. |
+| Full (default) | All 52 registered tests | Required before merging to main and at integration and release gates. |
 
 LG_ONLY=T1,T50,T22 narrows the selected mode. For a gate leave LG_ONLY unset. New tests enter Full and Landscape automatically unless listed as cave-only. The separate Blender 5.3 picker check and interactive review remain required for LG-097.
 
@@ -111,3 +111,13 @@ Record Blender and add-on versions, revision, seed, size, detail, controls and e
 - **Thin walls.** Recreate Mountains at 200 m Preview, height 40 m, spacing 80 m, roughness 55%, sharpness 59.46%, ridge width 0.60 and wall depth 0.50. Match the November 30 screenshot in PARKING.md. Inspect solid and wireframe views at Preview and High. Record whether fins survive export.
 - **Visual comparisons.** Lock camera and lighting for aerial, establishing, mid-range, eye-level and close-up views. Start with seeds 0, 7 and 21. Compare 10 m, 200 m and 1 km for landmark retention. Compare matched clay and simple reference-material views beside a real-world reference. Include a familiar Kit asset for scale when appropriate. Use Megascans only for look development.
 - **Artist trial.** After LG-074 and LG-103, ask artists to extend and blend two terrain types, prepare ground for a Kit building and place it without coaching. Record whether they discover the edge handle, how they adjust the transition and where they need help. Time from Add Landscape to a believable terrain at the requested size, then to integration with a Kit. Targets are under one minute and within 15 minutes total. Save, reopen and edit the result. Log assistance and repairs separately from elapsed time.
+
+## LG-098 Mountains mesh integrity (T56)
+
+At 200 m square, exclude base and water and test seeds 0, 7 and 21 at Preview and High. Require the full grid triangle count and zero triangles with nonpositive signed XY area. Repeat after triangulated PLY export and import for seed 0 Preview. Also check both orientations of a 200 by 117 m rectangle during implementation. Keep terrain quality thresholds unchanged.
+
+### LG-098 projection performance probe
+
+Compare the scratch projection with and without shared displacement calculations. Measure cached mesh updates at 200 m seed 0, Preview and High, excluding warmup. Check mesh coordinates against the original projection. Run T43, T45, T46, T49, T51 and T56 on the candidate. Verify both rectangular orientations. Record speed and memory trade-offs before deciding on production changes.
+
+For D217 check Ultra at 200 m seed 0 including memory, masks, grid bounds and winding. Exercise small and large scenes, height above the prototype ray origin, both aspect directions and the previous T49/T51 failures. Verify T24 and run unfiltered Full before merge.

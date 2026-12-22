@@ -4,7 +4,7 @@
 
 **Track:** full
 **Stage:** Build (pre-Alpha)
-**Current focus:** LG-098 Mountains version 164 passed Full 52/52 and the separate Ultra check. Review boards c223 to c225 before merge. LG-102 is next. LG-097 passed live review. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
+**Current focus:** LG-098 Mountains version 164 passed Full 52/52 and the separate Ultra check. Mike approved the merge in a9c36d8. Next is LG-102, the Mountains and Rolling Hills two-tile prototype. LG-097 passed live review. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
 **Last updated:** 2026-12-22
 
 **Roadmap (D214, D215):** Prototype a two-tile join after LG-097 and LG-098. Review clay and reference materials together during the shape pass. After mesh budgeting and single-tile material validation, finish M7b and basic local edits before the internal artist trial. Measure responsiveness throughout. Cross-tile materials follow the trial.

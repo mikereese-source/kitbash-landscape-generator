@@ -1,6 +1,6 @@
 # LG-098 Thin wall geometry on Mountains
 Type: bug | Milestone: Model realism | Phase: B2 | Size: M | Priority: P1
-Status: review | Lane: main | Needs Blender: yes | Mike review: yes
+Status: done | Lane: main | Needs Blender: yes | Mike review: yes
 Depends on: none | Blocks: LG-102, internal artist trial
 
 ## Why
@@ -79,3 +79,8 @@ The scratch graph captures the combined height before normalization and both hor
 - bounds164.py checked 200 by 117 m both directions at Preview and High, plus 10 m, 5000 m with 1000 m relief and zero-height 200 m at Preview. All passed bounds, relief, seven mask checks and winding. Ultra passed the same checks at 200 m and 40 m relief.
 - Blender 5.3.0 delta164.py compared with the prototype. At 200 m seed 0 Preview and High, maximum vertex change below 0.22 mm. At 2048 m High, 5805 heights differed by more than 1 m. surface164.py independently intersected vertical lines with the original version 162 triangles in double precision. All 5797 hits matched version 164 within 0.14 mm. Eight misses on the border matched the original fallback heights within 0.1 mm. At (55, -463) m the original was 98.90032 m, version 164 was 98.90039 m and the prototype was 67.08215 m.
 - Review bright vertical facets along steep walls and the remaining left ridge with Mike. Orange in the original wireframes marks downward-facing triangles. All nine projected crops have zero visible downward-facing triangles. Keep scratch out of the merge.
+
+## Closeout
+
+- 2026-12-22 Mike approved merge and push. Squashed as a9c36d8 on main. The add-on and tests match 032864e. Scratch stays in the ticket worktree.
+- Lesson for future shape changes. Run summit and wall checks alongside mesh integrity early. The first cap passed winding checks but softened summits. Sharing displacement calculations made projection viable. Independent surface sampling resolved the 2 km discrepancy.

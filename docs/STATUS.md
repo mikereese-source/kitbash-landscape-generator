@@ -8,6 +8,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 - LG-097 passed headless Blender 5.3 at 200 m Preview on seeds 0 and 7. Live seed 0 passed on a808a1f. Mesa took 9.45 s after Mountains and 13.29 s during Mountains. Both matched fresh Mesa and held at 30 s. Mike approved the live results on 2026-12-22. No node edits.
 
 ## Done recently
+- Mike approved [LG-098](tickets/LG-098-mountain-fins.md), merged in a9c36d8. Version 164 passed Full 52/52 on 032864e in 65m 43s. Ultra passed separately. Boards c223 to c225 show the remaining narrow ridge and steep wall faceting.
 - LG-090 trough walls, LG-092 rills.
 - LG-093 Glacial walls (T53), Canyon benches (T54, GROUP_VERSION 161).
 - LG-093 Mesa (squash a7d38ae, 2026-12-13): gully spacing varies (`channel_vary` 2.0), caprock tops carry relief (tops C), scree foot eases out (`scree_toe`, ring fix), GROUP_VERSION 162, T55, T50 Mesa talus band 28.8-33.8 deg. Boards c214-c216 signed off.
@@ -15,10 +16,8 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 
 ## Next session
 
-Resume the artist baseline. [LG-101](tickets/LG-101-test-costs.md) is complete.
-
-1. Review [LG-098](tickets/LG-098-mountain-fins.md) boards c223 to c225 with Mike. Version 164 passed Full 52/52 on 032864e in 65m 43s including T49, T51 and T56. Ultra passed separately. Check the remaining left ridge and steep wall faceting. Await merge approval, then squash without scratch and push main.
-2. Review [LG-102](tickets/LG-102-tile-prototype.md) with Mike after the two defects. Prototype the tile join before returning to shape work.
+1. Review [LG-102](tickets/LG-102-tile-prototype.md) and map tile identity, erosion, masks and export. Both prerequisite defects are closed.
+2. Prototype Mountains beside Rolling Hills in scratch. Measure landmark drift, seam drainage, build time and peak memory. Review the results with Mike before returning to shape work.
 3. Resume LG-093 Badlands flats. Run T1 immediately, then review Hero Butte and Mounds in clay and with a reference material. LG-098 uses T56 and group version 164. Check the next numbers before assigning.
 4. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).
 

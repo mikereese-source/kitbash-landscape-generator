@@ -1,6 +1,6 @@
 # LG-101 Profile T1, T50 and T22
 Type: perf | Milestone: Model realism | Phase: B2 | Size: M | Priority: P2
-Status: review | Lane: main | Needs Blender: tests only | Mike review: yes
+Status: done | Lane: main | Needs Blender: tests only | Mike review: yes
 Depends on: LG-099 | Blocks: none
 
 ## Why
@@ -23,7 +23,9 @@ At 4853a3e these three tests used 691.86 seconds of 2479.01 seconds in the lands
 - 2026-12-21 Full on 7404eec confirmed T1 295.24 s, T50 215.05 s and T22 174.36 s. No test implementation changed.
 - 2026-12-22 D213. Mike resumed work on LG-101 from b932ebb. Compare changes in scratch first.
 - 2026-12-22 bc956e3. Adopted T1 and T50 changes only. Blender 5.2.3 LTS, factory startup, shared lock, default seeds and detail levels. No production changes.
-- 2026-12-22 Review requested for bc956e3. Blender 5.2.3 Full passed 51/51 in 62m 51s. T1 200.96 s, T50 109.05 s, T22 172.80 s. The 43 Landscape tests accounted for 2217.75 s within Full. Merge pending Mike approval.
+- 2026-12-22 Review requested for bc956e3. Blender 5.2.3 Full passed 51/51 in 62m 51s. T1 200.96 s, T50 109.05 s, T22 172.80 s. The 43 Landscape tests accounted for 2217.75 s within Full. Mike approved the merge after the gate.
+
+- 2026-12-22 Done. Squash merge 209c37c on main, with scratch excluded. Lesson learned from T22: measure the cost of duplicate reads before adding state. Keep fresh erosion at the sizes tested and compare actual positions and masks before accepting any faster setup.
 
 ## Paired measurements
 

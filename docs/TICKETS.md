@@ -1,6 +1,6 @@
 # Ticket board
 
-Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. LG-071 through LG-074 follow LG-083. Prototype the tile join in LG-102 after LG-097 and LG-098, before resuming LG-093. Complete M7b and LG-103 before the artist trial (D215).
+Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the next session. Caves are separate from the landscape Alpha. The single-tile LG-083 prototype follows LG-091. LG-071 through LG-074 follow LG-083. Prototype the tile join in LG-102 after LG-097 and LG-098, before resuming LG-093. Complete M7b, LG-105 and LG-103 in that order before the artist trial (D220).
 
 ## Active work
 
@@ -11,8 +11,10 @@ Follow [PLAN.md](PLAN.md) for current order and [STATUS.md](STATUS.md) for the n
 | [LG-099](tickets/LG-099-test-timing.md) | Show headless test progress and timing | done | P2 | main |
 | [LG-100](tickets/LG-100-test-modes.md) | Separate landscape and cave runs | done | P1 | main |
 | [LG-101](tickets/LG-101-test-costs.md) | Profile T1, T50 and T22 | done | P2 | main |
-| [LG-102](tickets/LG-102-tile-prototype.md) | Architecture review and two-tile prototype | todo | P1 | main |
+| [LG-102](tickets/LG-102-tile-prototype.md) | Architecture review and two-tile prototype | done | P1 | main |
 | [LG-103](tickets/LG-103-local-edits.md) | Basic local edits for Kit placement | todo | P1 | main |
+| [LG-104](tickets/LG-104-erosion-identity.md) | Keep pending erosion tied to the correct object | todo | P1 | main |
+| [LG-105](tickets/LG-105-geological-refinement.md) | Geological refinement across all landscape types | todo | P1 | main |
 
 ## Historical planning notes
 Every ticket in plan order (D201). Rules and template: [tickets/README.md](tickets/README.md). Phases follow the demo path

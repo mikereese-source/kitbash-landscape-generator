@@ -22,3 +22,5 @@ Also read docs/tickets/README.md (rules every ticket follows).
 
 ## Log
 - 2026-11-09 created (D203)
+- 2026-12-24 D219. Queue shared erosion on release and reject superseded results. Check protection at and outside the strip. Test drainage in multiple directions without requiring channels where none naturally occur.
+- 2026-12-24 LG-102 handoff. Repeat the protected footprint comparison on raw recipes at a slope and a corner. Check masks, site heights, maximum movement elsewhere in the strip and downstream paths separately. A protected site alone did not bound nearby movement.

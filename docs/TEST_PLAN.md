@@ -93,7 +93,16 @@ Validate these targets on representative artist hardware. Record full erosion co
 
 ## Two-tile prototype (LG-102)
 
+Use Preview only for LG-102 (D218). Start with three fresh headless sessions adding Mountains then Rolling Hills at 200 m each, seed 0. Measure cold and cached updates, process peak memory, counts and drift before joining. Exclude water and base. Calculate counts for 1 to 4 tiles at each resolution without allocating High or Ultra meshes. Compare a fixed editing budget with a per-tile budget.
+
 Save Mountains alone with a Kit building on a marked ridge. Extend into Rolling Hills with the source seed and world transform held fixed. Compare heights at the building footprint, crest and valley outside the transition. Inspect the join at different blend widths, trace a channel across it and compare before and after shared erosion. Log displacement in metres. Rename a tile during a pending update and verify the intended tile receives the latest result. Record any behavior the prototype cannot demonstrate.
+
+## Geological refinement (LG-105)
+
+- **Coverage and visual review.** Compare the [LG-105](tickets/LG-105-geological-refinement.md) table with the current types.json registry. For each type, save matched Preview renders at zero and default strength with fixed seed, framing, lighting and scale. Include a wide and eye-level clay view, a real-world reference with source and a matched material where available. Record what improved, what must stay quiet and Mike's decision per type.
+- **Repeatability and control.** Compare zero with the original surface. Test default and maximum strength, return to zero, regenerate and reopen. Check for deterministic heights, intact landmarks, finite geometry and no new folded or collapsed faces. Recheck an existing scene.
+- **Connected terrain.** Test a single tile, Mountains into Rolling Hills and a four-vent square. Inspect seams and the four-way join for interrupted drainage, abrupt changes in detail or repeated patterns. Compare protected heights exactly. Preserve intentional enclosed basins. Repeat the footprint check with local edits in LG-103.
+- **Cost.** Compare off and on at identical Preview sampling. Record whole-scene triangles, peak memory, edit latency and build time against LG-091, including intermediates. Check drag responsiveness and the release update separately. Follow the existing headless launcher, test modes and merge gate.
 
 ## Local edits (LG-103)
 
@@ -110,7 +119,7 @@ Record Blender and add-on versions, revision, seed, size, detail, controls and e
 - **Switching erosion.** In a fresh Blender 5.3 session add Mountains at 200 m, Preview. Switch to Mesa and capture at 30 seconds and on completion. Compare with a fresh Mesa at identical settings. Repeat while Mountains is processing and after it finishes. Check Canyon, Badlands and Glacial. Distinguish delayed completion from a lost request. The last selected type must receive its own result.
 - **Thin walls.** Recreate Mountains at 200 m Preview, height 40 m, spacing 80 m, roughness 55%, sharpness 59.46%, ridge width 0.60 and wall depth 0.50. Match the November 30 screenshot in PARKING.md. Inspect solid and wireframe views at Preview and High. Record whether fins survive export.
 - **Visual comparisons.** Lock camera and lighting for aerial, establishing, mid-range, eye-level and close-up views. Start with seeds 0, 7 and 21. Compare 10 m, 200 m and 1 km for landmark retention. Compare matched clay and simple reference-material views beside a real-world reference. Include a familiar Kit asset for scale when appropriate. Use Megascans only for look development.
-- **Artist trial.** After LG-074 and LG-103, ask artists to extend and blend two terrain types, prepare ground for a Kit building and place it without coaching. Record whether they discover the edge handle, how they adjust the transition and where they need help. Time from Add Landscape to a believable terrain at the requested size, then to integration with a Kit. Targets are under one minute and within 15 minutes total. Save, reopen and edit the result. Log assistance and repairs separately from elapsed time.
+- **Artist trial.** After LG-074, LG-105 and LG-103, ask artists to extend and blend two terrain types, prepare ground for a Kit building and place it without coaching. Record whether they discover the edge handle, how they adjust the transition and where they need help. Time from Add Landscape to a believable terrain at the requested size, then to integration with a Kit. Targets are under one minute and within 15 minutes total. Save, reopen and edit the result. Log assistance and repairs separately from elapsed time.
 
 ## LG-098 Mountains mesh integrity (T56)
 
@@ -121,3 +130,24 @@ At 200 m square, exclude base and water and test seeds 0, 7 and 21 at Preview an
 Compare the scratch projection with and without shared displacement calculations. Measure cached mesh updates at 200 m seed 0, Preview and High, excluding warmup. Check mesh coordinates against the original projection. Run T43, T45, T46, T49, T51 and T56 on the candidate. Verify both rectangular orientations. Record speed and memory trade-offs before deciding on production changes.
 
 For D217 check Ultra at 200 m seed 0 including memory, masks, grid bounds and winding. Exercise small and large scenes, height above the prototype ray origin, both aspect directions and the previous T49/T51 failures. Verify T24 and run unfiltered Full before merge.
+
+### LG-102 edge sensitivity (D219)
+
+Use 200 m Preview tiles, matching seeds 0, 7 and 21, each cardinal edge. Compare no overlap with 5 m and 12.5 m overlap and unrestricted erosion. Check all original heights outside the strip, the fixed footprint and a near-edge footprint. Trace strict downhill paths from all interior rows 5.08 m inland. Count those reaching 25 m into the neighbor and reaching an external outlet after that. Count starts, not unique rivers. Keep all probes isolated.
+- Also compare the 5 m overlap with a locked 41 by 41 sample footprint ending two cells inside the original tile. Fade the lock out over 5 m. Check every sample underneath and compare outlet reach with the unlocked variant.
+
+### LG-102 volcano composition study
+
+Compare the four-volcano square with an offset layout and a second pass adding connected foothills and smaller cones. Match the camera, material, lighting and 821 by 821 sample grid. Measure center relief, trace downhill paths across the middle, verify triangles and retain the original. Keep High and Ultra off.
+
+### LG-102 channel comparison
+
+Keep c238 composition, lighting, material, camera and grid. Compare variable cutting thresholds and rock resistance. Check downhill outlets after float conversion, rim relief and branch junctions with a fixed contributing area. Render a separate Preview pair with the supplied reference in mind. Keep any emissive flow visualization separate from the clay check.
+
+### LG-102 four-vent refinement
+
+Match c240 camera, light, material and Preview grid. Check broken rims, relief inside each vent, irregular spurs and broad lower channels. Compare interior downhill sinks on float32 geometry, crater floor p90 minus p10, and surface triangle count.
+
+### LG-102 valley and rock study
+
+Match c244 Preview settings. Check the center 80 m square for local height variation (RMS deviation from radius 4 blur), inspect slope breaks, compare crater relief, grid and downhill outlets.

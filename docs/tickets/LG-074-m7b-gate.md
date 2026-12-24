@@ -1,7 +1,7 @@
 # LG-074 M7b multi-tile gate
 Type: gate | Milestone: M7b | Phase: F2 Multi-tile | Size: S-M | Priority: P1
 Status: todo | Lane: main | Needs Blender: yes | Mike review: yes
-Depends on: LG-073 | Blocks: LG-103, internal artist trial
+Depends on: LG-073 | Blocks: LG-105, internal artist trial
 
 ## Why
 Close the multi-tile milestone.

@@ -1,7 +1,7 @@
 # LG-103 Basic local edits for Kit placement
 Type: feature | Milestone: Internal artist trial | Phase: Pre-trial | Size: L | Priority: P1
 Status: todo | Lane: main | Needs Blender: yes | Mike review: yes
-Depends on: LG-074 | Blocks: internal artist trial
+Depends on: LG-105 | Blocks: internal artist trial
 
 ## Why
 An artist should be able to prepare ground for a Kit building without baking the landscape or losing the surrounding composition. Include this work in the 15-minute trial.
@@ -19,3 +19,4 @@ Review the original sculpt brush entry in PARKING.md and the findings from LG-10
 
 ## Log
 - 2026-12-22 D215. Mike moved basic local editing ahead of the internal artist trial.
+- 2026-12-24 D220. Apply local edits after geological refinement. Verify that changing refinement strength preserves the prepared building footprint.

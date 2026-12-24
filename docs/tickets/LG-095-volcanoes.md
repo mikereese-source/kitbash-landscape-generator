@@ -24,3 +24,4 @@ Also read docs/tickets/README.md (rules every ticket follows) and docs/CODING.md
 ## Log
 - 2026-11-28 created: LG-082 split into four tickets (Mike: "Yes, as drafted")
 - 2026-12-22 D215. Pair clay and reference-material views with a real-world reference and a Kit asset where useful. Follow TEST_PLAN.md for performance checks.
+- 2026-12-24 See LG-102 c239 through c242 for Preview erosion comparisons and a two-vent drainage material study. Keep the clay view for judging channel shape.

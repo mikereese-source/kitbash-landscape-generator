@@ -25,3 +25,6 @@ Also read docs/tickets/README.md (rules every ticket follows).
 - 2026-11-25 Mike: multi-tile (LG-071 to LG-074) moves before materials, after LG-091
 - 2026-12-21 D214. Mike requested drag-to-expand. Design after LG-083 and complete M7b before the artist trial.
 - 2026-12-22 D215. Use LG-102 measurements to specify how expansion affects existing landmarks and pending tile updates.
+- 2026-12-24 LG-102 review input. Consider an explicit strip showing where existing heights can change, stable identity (LG-104) and a shared editing budget. The 5 m result covers one seed and is not a chosen default.
+- 2026-12-24 D219. Show a highlighted change area before committing expansion. Existing terrain stays protected unless the artist explicitly allows changes there. Show which placements overlap the strip. Keep preview and production geometry costs visible for the whole landscape.
+- LG-102 follow-up. Even 5 m overlap changed the near-edge footprint in all twelve cases. Consider a placement lock and maximum displacement readout. Do not infer a universal width from the spike.

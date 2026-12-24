@@ -26,3 +26,4 @@ Also read docs/tickets/README.md (rules every ticket follows).
 ## Log
 - 2026-11-09 created (D203)
 - 2026-12-21 D214. Carry the LG-071 gesture through implementation and the trial walkthrough.
+- 2026-12-24 D219. Use a lightweight display mesh during drag. Restore Preview for placement. Avoid regenerating unchanged tiles, verify the protected heights and flag any overlap with placed assets before applying a change.

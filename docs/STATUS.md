@@ -1,4 +1,4 @@
-# Status and resume point (updated 2026-12-22)
+# Status and resume point (updated 2026-12-24)
 
 Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the ticket files in `tickets/`, `PARKING.md` and `CODING.md`.
 
@@ -16,10 +16,10 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 
 ## Next session
 
-1. Review [LG-102](tickets/LG-102-tile-prototype.md) and map tile identity, erosion, masks and export. Both prerequisite defects are closed.
-2. Prototype Mountains beside Rolling Hills in scratch. Measure landmark drift, seam drainage, build time and peak memory. Review the results with Mike before returning to shape work.
-3. Resume LG-093 Badlands flats. Run T1 immediately, then review Hero Butte and Mounds in clay and with a reference material. LG-098 uses T56 and group version 164. Check the next numbers before assigning.
-4. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).
+1. [LG-102](tickets/LG-102-tile-prototype.md) recommendations approved (D219). All twelve edge rows checked against the saved results on codex/lg-102. Mike approved the merge at 513c35b. Preview boards c226 to c235 and the edge table record results. Kit scenes stay local.
+2. Protect original heights by default. An explicit placement mask preserved all tested footprint heights with a 5 m overlap, at some drainage cost. No universal width chosen. LG-104 tracks pending renames. The prototype leaves production tile development to M7b.
+3. Resume LG-093 Badlands flats. Run T1 immediately after changing erosion settings, then review Hero Butte and Mounds in clay and with a reference material. LG-098 uses T56 and group version 164. Check the next numbers before assigning.
+4. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-105](tickets/LG-105-geological-refinement.md) geological refinement (D220), then [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).
 
 ## Deferred
 - Steep-dome rings on Canyon.

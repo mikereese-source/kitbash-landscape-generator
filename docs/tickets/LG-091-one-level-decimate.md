@@ -28,3 +28,5 @@ Also read docs/tickets/README.md (rules every ticket follows) and docs/CODING.md
 - 2026-11-25 Mike: the geometry look pass includes LG-090, the Badlands rill ticket and LG-082; this runs after all three, before LG-083
 - 2026-11-25 Mike: caves are their own project after the look pass ("Caves have turned into a huge project unto themselves"); LG-091 covers landscapes only
 - 2026-11-25 Mike: multi-tile (LG-071 to LG-074) moves before materials, after LG-091
+- 2026-12-24 D218 / LG-102. Include a whole-landscape editing budget in the draft review. Compare a light proxy during drag with restored Preview on release. Measure the peak during generation as well as final triangle count. Explore sequential detail builds with shared boundary samples before attempting simultaneous dense tiles.
+- 2026-12-24 D219. Mike approved a whole-landscape geometry budget before scaling up detail. Review candidate counts and the cost of intermediate meshes, including the editing proxy. No numerical limit selected.

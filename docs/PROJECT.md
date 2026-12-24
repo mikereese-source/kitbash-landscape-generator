@@ -4,10 +4,10 @@
 
 **Track:** full
 **Stage:** Build (pre-Alpha)
-**Current focus:** LG-098 Mountains version 164 passed Full 52/52 and the separate Ultra check. Mike approved the merge in a9c36d8. Next is LG-102, the Mountains and Rolling Hills two-tile prototype. LG-097 passed live review. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
-**Last updated:** 2026-12-22
+**Current focus:** LG-098 Mountains version 164 passed Full 52/52 and the separate Ultra check. Mike approved the merge in a9c36d8. Mike approved the LG-102 direction (D219). The twelve edge results on codex/lg-102 are verified. Mike approved LG-102 at 513c35b. Resume LG-093 Badlands. Preview study c246 informs LG-105. LG-104 records a pending rename issue. Keep multi-tile builds in Preview and review the whole-scene budget in LG-091. LG-097 passed live review. Start with [STATUS.md](STATUS.md) and follow [PLAN.md](PLAN.md). The original milestone sequence below is historical.
+**Last updated:** 2026-12-24
 
-**Roadmap (D214, D215):** Prototype a two-tile join after LG-097 and LG-098. Review clay and reference materials together during the shape pass. After mesh budgeting and single-tile material validation, finish M7b and basic local edits before the internal artist trial. Measure responsiveness throughout. Cross-tile materials follow the trial.
+**Roadmap (D214, D215, D220):** Prototype a two-tile join after LG-097 and LG-098. Review clay and reference materials together during the shape pass. After mesh budgeting and single-tile material validation, finish M7b, [LG-105](tickets/LG-105-geological-refinement.md) geological refinement and basic local edits before the internal artist trial. Measure responsiveness throughout. Cross-tile materials follow the trial.
 
 ### Earlier milestone record
 **Current milestone:** M5 — Cliffs, caves, stalactites (step 5.1 done; re-planned 2026-10-28, D93; 5.2 cave object next). M4 PASSED 2026-10-28 (D90, tag m4; rollback snapshots/kitbash_landscape_generator-m4-gate-2026-10-28.zip). M3 PASSED 2026-10-28 (D86, tag m3; rollback snapshots/kitbash_landscape_generator-m3-gate-2026-10-27.zip). M2 passed 2026-10-26 (D73, tag m2).

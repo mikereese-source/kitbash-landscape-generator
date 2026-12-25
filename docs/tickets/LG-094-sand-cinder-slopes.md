@@ -1,6 +1,6 @@
 # LG-094 Sand and cinder slopes: Dunes, Cinder
 Type: feature | Milestone: Model realism | Phase: B2 Model realism | Size: S | Priority: P2
-Status: review | Lane: side | Needs Blender: yes | Mike review: yes
+Status: done | Lane: side | Needs Blender: yes | Mike review: yes
 Depends on: LG-080 | Blocks: LG-082
 
 ## Why
@@ -171,3 +171,7 @@ D215 follow-up on d8594cb. AMD Ryzen 9 7950X3D, Blender 5.2.3, add-on 0.1.0, see
 | Star | High | 3.242 / 3.341 | 3.955 / 3.960 | 3.296 / 3.306 |
 | Cinder | Preview | 0.443 / 0.445 | 1.815 / 1.817 | 0.442 / 0.443 |
 | Cinder | High | 6.885 / 6.894 | 8.377 / 8.439 | 6.994 / 7.005 |
+
+2026-12-25 Done. Mike approved the shapes, limits and merge. Squashed 52834d4 to main in 07b057d. Review fixes 081a0a9 and d8594cb passed the affected checks. No node edits. Group 165 remains current. LG-095 can begin.
+
+Lesson: Compare the entire field and all mask channels when optimizing. A speed comparison against the branch alone can preserve a pre-existing mask mistake. Check the material meaning against the original contract early. A deterministic pending worker also catches rapid changes that ordinary headless builds miss.

@@ -1,6 +1,6 @@
 # LG-095 Volcanoes: Volcano erosion, Caldera rim, Volcanic cones
 Type: feature | Milestone: Model realism | Phase: B2 Model realism | Size: M | Priority: P2
-Status: todo | Lane: side | Needs Blender: yes | Mike review: yes
+Status: ready | Lane: side | Needs Blender: yes | Mike review: yes
 Depends on: LG-094 (Cinder) | Blocks: LG-082
 
 ## Why
@@ -25,3 +25,4 @@ Also read docs/tickets/README.md (rules every ticket follows) and docs/CODING.md
 - 2026-11-28 created: LG-082 split into four tickets (Mike: "Yes, as drafted")
 - 2026-12-22 D215. Pair clay and reference-material views with a real-world reference and a Kit asset where useful. Follow TEST_PLAN.md for performance checks.
 - 2026-12-24 See LG-102 c239 through c242 for Preview erosion comparisons and a two-vent drainage material study. Keep the clay view for judging channel shape.
+- 2026-12-25 Ready after LG-094 merged in 07b057d.

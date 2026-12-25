@@ -50,6 +50,7 @@ DEFAULTS = {
     "floor_width": 16,   # rounds of channel-floor widening at the end (cells)
     "finish_blur": 16,   # rounds of smoothing at the very end (rounds off one-cell stair steps; dams are cut after)
     "floor_carve": 2,    # channels are at least this many cells either side of their bed...
+    "wall_gullies": 0.0,  # Badlands Wall only, after the last floor carve (LG-093)
     "bank_deg": 25.0,    # ...with banks no steeper than this
     "floor_from": 1e-5,  # share of the landscape draining through a channel before its floor widens
     "slump_every_pass": 4,  # talus rounds per pass, so incised trenches widen into V valleys
@@ -536,6 +537,43 @@ def trough(z, s, span):
     return out, band
 
 
+def badlands_wall(z, dx, scale, seed):
+    """Extend gullies into the table and soften abrupt banks on the low plain (LG-093)."""
+    # Preserve the approved drainage across tile edges on the full simulation grid (LG-093, c263).
+    span = float(np.ptp(z))
+    if span <= 1e-12:
+        return z
+    height = (z - z.min()) / span
+    cells = lambda k: max(1, int(round(k * scale)))
+    slope = np.hypot(*np.gradient(z, dx))
+    gentle = blur((slope < 0.22).astype(float), cells(13))
+    # Vary bank width without changing the erosion random sequence (LG-093).
+    patches = hardness_field(z.shape, np.random.default_rng(seed + 93), 0.32, (0.04, 0.13))
+    rise = dx * np.clip(0.39 * patches, 0.20, 0.65)
+    # Limit depth gradually to avoid a ledge where the bed reaches uphill (LG-093).
+    n, m = z.shape
+    bed = z.copy()
+    for _ in range(cells(20)):
+        p = np.pad(bed, 1, mode="edge")
+        for (di, dj), distance in zip(D8, DIST):
+            np.minimum(bed, p[1 + di:1 + di + n, 1 + dj:1 + dj + m] + rise * distance, out=bed)
+    cut = 0.13 * span * np.tanh((z - bed) / (0.13 * span))
+    # Limit bank retreat to gentle surroundings to protect pinnacles (LG-093).
+    plain = (1.0 - smoothstep(height, 0.46, 0.65)) * smoothstep(gentle, 0.27, 0.60)
+    # Smooth the bed because blurring the cut preserves steep bank steps (LG-093, c264).
+    shoulder = blur(bed, cells(1))
+    retreat = np.maximum(z - shoulder, 0.0)
+    bank = plain * np.minimum(1.34 * retreat, 0.19 * span)
+    # Follow existing tributaries while protecting peaks and steep faces (LG-093).
+    table = smoothstep(height, 0.48, 0.83) * (1.0 - smoothstep(height, 0.975, 1.0))
+    table *= smoothstep(gentle, 0.20, 0.62)
+    channels = blur(smoothstep(erosion_masks(z), 0.09, 0.41), cells(1))
+    tributaries = np.clip(0.9 + 0.65 * (patches - 1.0), 0.5, 1.5) * channels
+    gully = table * (blur(cut, cells(2)) + 0.105 * span * tributaries)
+    # Clamp negative blur residue to prevent raising untouched flats (LG-093).
+    return z - np.clip(bank + gully, 0.0, 0.21 * span)
+
+
 def erode(h, settings=None, hard=None, masks=False):
     """h: 2D heights, landscape-relative (height / size). hard: optional 0..1 hard rock from the recipe
     (cliff bands, caprock, crests): cuts slower, rests steeper, isn't softened. Returns eroded heights."""
@@ -751,6 +789,11 @@ def erode(h, settings=None, hard=None, masks=False):
     z = z * (1.0 - w) + target * w
     if s["min_cap"] > 0:  # knife-edge spurs left between alcoves cut into hard cliffs break off too (Mike)
         z = cut_fins(z, max(int(round(s["min_cap"] * max(n, m) / 2)), 1), s["fin_tol"])
+    if s["wall_gullies"] > 0:
+        shaped = badlands_wall(z, dx, f, s["seed"])
+        removed = s["wall_gullies"] * (z - shaped)
+        z -= removed
+        cut_acc += removed
     z = fill(z)
     return (z, (erosion_masks(z), cut_acc, fill_acc, landed)) if masks else z
 

@@ -8,7 +8,7 @@ import bpy
 from . import erosion, features
 
 GROUP_NAME = "KB Landscape Core"
-GROUP_VERSION = 164  # bump when the tree changes so old files rebuild it
+GROUP_VERSION = 165  # bump when the tree changes so old files rebuild it
 # Bedrock breakup (LG-077), as shares of a block's width: face step, tilt and joint bevel.
 BK_STEP, BK_TILT, BK_EDGE = 0.06, 0.5, 0.15
 MESA_TOPS = (0.048, 0.0018, 0.0043)  # Mesa caprock relief as shares of the height: swell, joint depth, knob height (LG-093 c215, Mike: "C")
@@ -659,12 +659,12 @@ def _build(ng, recipe):
     # Mounds: separate haystacks (Mike, Pass 5: they read as lumpy hills). Each is a bell, round-topped
     # with a flaring foot, about the spacing across, so neighbours meet only in low saddles and narrow
     # flats; heights vary. The two nearest mounds are both drawn (max), so cells meet without seams.
-    def haystack(feature):
+    def haystack(feature, sites):
         vn = N.new('ShaderNodeTexVoronoi')
         vn.voronoi_dimensions = '2D'
         vn.feature = feature
         vn.inputs["Randomness"].default_value = 0.9
-        L.new(p2, vn.inputs["Vector"])
+        L.new(sites, vn.inputs["Vector"])
         L.new(math('MULTIPLY', inp["Feature Scale"], 1.2), vn.inputs["Scale"])  # 0.7: wide low swells, ~1:3 (real haystacks ~1:1.5)
         rnd = N.new('FunctionNodeSeparateColor')
         L.new(vn.outputs["Color"], rnd.inputs[0])
@@ -673,9 +673,30 @@ def _build(ng, recipe):
         # (a sheer-sided dome cut a moat around every base once eroded).
         bell = math('POWER', smooth(math('DIVIDE', vn.outputs["Distance"], size), 1.0, 0.0), 0.55)  # fuller, rounder shoulders
         return math('MULTIPLY', bell, math('ADD', 0.7, math('MULTIPLY', rnd.outputs[0], 0.6)))
-    dome = math('MAXIMUM', haystack('F1'), haystack('F2'))
+    dome = math('MAXIMUM', haystack('F1', p2), haystack('F2', p2))
     mound_style = math('ADD', dome, math('ADD', math('MULTIPLY', tilt, 0.15), math('MULTIPLY', math('SUBTRACT', spur, 0.5), 0.03)))
-    bad_p = pick_field(inp["Style"], (wall_style, mound_style))
+    # Bend both sites together in units of mound spacing to avoid stretching small hills (D221).
+    mound_scale = inp["Feature Scale"]
+    mound_bend = noise(p, 'FBM', math('MULTIPLY', mound_scale, 0.72), 1.5, 0.48)
+    mound_delta = N.new('ShaderNodeVectorMath')
+    mound_delta.operation = 'SUBTRACT'
+    L.new(mound_bend.outputs["Color"], mound_delta.inputs[0])
+    mound_delta.inputs[1].default_value = (0.5, 0.5, 0.5)
+    mound_shift = N.new('ShaderNodeVectorMath')
+    mound_shift.operation = 'SCALE'
+    L.new(mound_delta.outputs[0], mound_shift.inputs[0])
+    L.new(math('DIVIDE', 0.94, math('MAXIMUM', mound_scale, 1.0)), mound_shift.inputs["Scale"])
+    mound_sites = N.new('ShaderNodeVectorMath')
+    mound_sites.operation = 'ADD'
+    L.new(p2, mound_sites.inputs[0])
+    L.new(mound_shift.outputs[0], mound_sites.inputs[1])
+    clustered = math('MAXIMUM', haystack('F1', mound_sites.outputs[0]), haystack('F2', mound_sites.outputs[0]))
+    # Vary prominence over several neighbors to leave low saddles between groups (D221).
+    mound_region = noise(p, 'FBM', math('MULTIPLY', mound_scale, 0.52), 2.0, 0.5).outputs["Fac"]
+    mound_weight = math('ADD', 0.38, math('MULTIPLY', smooth(mound_region, 0.32, 0.64), 0.84))
+    clustered = math('ADD', math('MULTIPLY', clustered, mound_weight),
+                     math('ADD', math('MULTIPLY', tilt, 0.15), math('MULTIPLY', math('SUBTRACT', spur, 0.5), 0.03)))
+    bad_p = pick_field(inp["Style"], (wall_style, mound_style, clustered))
     badlands = math('ADD', badlands, math('MULTIPLY', math('SUBTRACT', bad_p, badlands), inp["Primary"]))
     # Hard: thin beds every so often up the wall (ledges) and a thin cap at the top (pinnacle tips).
     beds = smooth(math('ADD', math('MULTIPLY', math('SINE', math('MULTIPLY', bad_p, 44.0)), 0.5), 0.5), 0.86, 0.95)

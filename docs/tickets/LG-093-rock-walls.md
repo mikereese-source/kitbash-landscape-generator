@@ -1,6 +1,6 @@
 # LG-093 Rock walls: Glacial, Canyon (plus Mesa gullies, Badlands flats)
 Type: feature | Milestone: Model realism | Phase: B2 Model realism | Size: L | Priority: P1
-Status: in progress | Lane: side | Needs Blender: yes | Mike review: yes
+Status: review | Lane: side | Needs Blender: yes | Mike review: yes
 Depends on: LG-092 | Blocks: LG-082
 
 ## Why
@@ -141,3 +141,113 @@ Also read docs/tickets/README.md (rules every ticket follows) and docs/CODING.md
 - 2026-12-13 T55 proven to fail with each feature off (copies of the head under big/, T55 only): channel_vary 0 -> FAIL, spacing cv 0.5993 (want 0.70+); tops off (MESA_TOPS zero, tree rebuilt from Python) -> FAIL, top relief 0.2496 m (want 0.70-0.98); scree_toe 0 is measured inside the test itself on the same input: foot 18.0348 deg against the 13.0 limit, and the test wants the gap to stay 5.0 deg+
 - 2026-12-13 full suite on head 582922f (test edits committed first): 51/51 passed (tests_full.log). T50 Mesa talus 4.9% at 32.8 deg inside the new 28.8-33.8 band; T55 cv 0.7138, top 0.7816 m, scree foot 12.1501 deg (toe off 18.0348); T24 15 groups at 162. Stopped: no merge, no push
 - 2026-12-22 D215. Resume after the LG-102 review. Pair clay and reference-material views with a real-world reference and a Kit asset where useful. Follow TEST_PLAN.md for performance checks.
+- 2026-12-24 Badlands started on codex/lg-093-badlands from f74abfd. Reserve T57 and GROUP_VERSION 165 if nodes change. Compare Wall and Mounds independently on the existing LG-092 1 m grid before changing presets. Scratch only through visual review.
+
+### Badlands checkpoint 1, 2026-12-24
+
+[Board c247](../realism/c247_badlands_wall.png) from left to right shows Wall on main, a test extending gullies uphill, and the South Dakota lidar window. Same orthographic view and sun, every third grid sample for display. Metrics use the full LG-092 mesh grid and lidar grid. Blender 5.2.3 headless, single tile High at 2048 m, default seed, without base or water. Wall build / re-evaluation 22.9 / 7.2 s, Mounds 28.7 / 6.3 s. One run each.
+
+| Surface | Under 12 deg % | Over 45 deg % | Over 60 deg % | Creases % | Relief m | Low-slope roughness m |
+|---|---:|---:|---:|---:|---:|---:|
+| Wall | 40.3 | 16.3 | 7.9 | 38.4 | 155.1 | 0.046 |
+| Wall probe | 33.8 | 11.4 | 3.6 | 39.3 | 154.9 | 0.062 |
+| Mounds | 24.8 | 21.0 | 3.8 | 24.2 | 125.3 | 0.043 |
+| South Dakota | 25.8 | 19.9 | 4.7 | 53.0 | 129.7 | 0.146 |
+
+- The top quarter of the elevation range accounts for 17.28 percentage points of flat ground on Wall and 0.09 in the reference. The windows contain different proportions of plateau. Keep Mounds unchanged for this experiment.
+- Rejected spurs.py at scale 2 (27.81% flat) for pits across the top. Local draw.py propagates lower heights uphill over a 4 m grid with spatially varying slope cost, blends at 0.66 strength and leaves the lower 40% of the height range exact. The board shows promising upper gullies but too much loss of steep wall area. Revisit slope protection and grid-aligned artifacts before choosing a candidate.
+- Local LG-093b_scratch contains bake.py and m92.py from LG-092, draw.py and compare.py. No generator edits or erosion setting changes. Next compare seeds 0, 7 and 21, check scale stability and review the required clay and material views. No candidate approved yet.
+- 2026-12-24 Mike approved continuing from c247. Compare protected slopes across seeds 0, 7 and 21 and review matched clay and reference material views before production changes.
+
+### Badlands checkpoint 2, 2026-12-24
+
+[Clay](../realism/c248_badlands_wallclay.png) and [temporary strata material](../realism/c249_badlands_wallbeds.png) show original Wall, revised Wall and the South Dakota lidar window in that order. [Three seeds](../realism/c250_badlands_allseeds.png) show the revised Wall at 0, 7 and 21. [Oblique clay](../realism/c251_badlands_shapes.png) and [oblique strata](../realism/c252_badlands_beds.png) show unchanged Hero Butte, revised Wall and unchanged Mounds. Same lighting within each pair. Strata use elevation and slope, including on the lidar. Colors are illustrative.
+
+- Main f74abfd, Blender 5.2.3 via tests/blender.sh, single tiles at 2048 m High. Measured the full 1 m grid using LG-092 conventions. For display only, rebuilt regular grids from every third height sample. Seed 7 and 21 Wall builds took 29.4 and 29.7 s, re-evaluations 7.4 and 7.2 s. Hero Butte took 36.0 and 7.8 s. These timings exclude the offline experiment.
+- In local LG-093b_scratch/shield.py, extend low areas uphill using eight directions on a 4 m grid. Attenuate cuts on steep terrain using a smoothed slope mask. Compared 25, 37 and 51 m windows paired with 36, 48 and 60 m soft depth limits. Showing the last combination. These settings describe a single scale. No production values selected.
+
+| Seed | Under 12 deg % before / after | Over 45 deg % before / after | Over 60 deg % before / after | Low-slope RMS m before / after | Deepest cut m |
+|---|---|---|---|---|---|
+| 0 | 40.28 / 33.94 | 16.27 / 15.24 | 7.92 / 6.92 | 0.046 / 0.057 | 50.91 |
+| 7 | 46.92 / 40.23 | 18.12 / 16.89 | 8.61 / 7.50 | 0.046 / 0.055 | 48.87 |
+| 21 | 53.31 / 47.25 | 16.17 / 15.13 | 7.94 / 6.90 | 0.041 / 0.048 | 50.24 |
+
+- All samples in the bottom 40% of the original height range stayed exact. Relative to c247, seed 0 recovers much of the steep wall area at similar flat coverage. Seed 21 still shows abrupt banks across a broad smooth foreground. The lidar has smaller branching ridges and 25.8% flat cover. The roughly 51 m maximum cuts warrant a shallower test and a landmark check before production. Keep the low ground smooth.
+- Await visual review. No preset or erosion changes. T1, scale stability, T57, timing of an integrated build and the merge gate remain open.
+- 2026-12-24 Mike requested the next Badlands and Mounds study. Compare shallower branching, bank transitions and less uniform mound placement on the same three seeds.
+
+### Badlands checkpoint 3, 2026-12-24
+
+[Wall](../realism/c253_lg093_wall.png) and [Mounds](../realism/c254_lg093_mounds.png) compare main on the left and candidates on the right, clay above temporary strata. [Wall seeds](../realism/c255_lg093_wall_seeds.png) and [Mounds seeds](../realism/c256_lg093_mounds_seeds.png) show seeds 0, 7 and 21 in order. [Bank detail](../realism/c257_lg093_banks.png) is a 960 m window from Wall seed 21. Same 2048 m single-tile High baselines as checkpoint 2, plus Mounds seeds 7 and 21 (build 35.7 / 36.8 s, re-evaluation 6.3 / 6.4 s). Timings exclude offline processing. Headless Blender 5.2.3, one render per process. Display every third height sample, every second for bank detail. Metrics on 1 m grids.
+
+| Seed | Wall flat % main / candidate | Wall over 45 deg % main / candidate | Wall max cut m | Mounds flat % main / candidate | Mounds peak spacing CV main / candidate |
+|---|---|---|---|---|---|
+| 0 | 40.28 / 34.04 | 16.27 / 14.49 | 25.00 | 24.84 / 26.48 | 0.239 / 0.289 |
+| 7 | 46.92 / 40.83 | 18.12 / 16.28 | 24.46 | 27.62 / 28.92 | 0.270 / 0.286 |
+| 21 | 53.31 / 47.52 | 16.17 / 14.55 | 24.99 | 26.55 / 26.56 | 0.231 / 0.271 |
+
+- Wall R7 blends R5 and R6 using local steep-area coverage. Capped uphill cuts, tributaries from 4 m routing, limited bank easing in low-relief areas. Low-slope RMS 0.048 / 0.046 / 0.041 m. The seed 21 banks still look abrupt. Rejected a further apron texture trial for grid artifacts. R7 roughly halves checkpoint 2 cut depth at a small cost in steep area.
+- Mounds R5 varies spacing by warping the sampling coordinates, varies flank and shoulder heights in patches and carves small branches. Peak spacing CV is standard deviation divided by mean nearest-neighbor distance. Detect four-neighbor highs after 19 m smoothing within the upper 48% of relief, excluding a 60 m border and suppressing peaks within 105 m of higher picks. Counts 40 / 41 / 44 before, 38 / 41 / 45 after. The selection changes with height. Treat this as a visual indicator only.
+- Verified all six saved float32 grids finite, same shape, exact maximum height and location preserved by design. This protects one summit only. Mounds maximum absolute pointwise change 104.68 / 93.90 / 92.12 m. Consider a new composition option to avoid moving existing placements. No add-on edits. Local LG-093b_scratch scripts cluster.py, lower.py and finish.py. Await visual review before integration and scale tests.
+- 2026-12-24 Mike approved adding the new Mounds layout and further Wall drainage studies. Use the existing style picker and a separate index for Clustered Mounds. Keep both legacy recipes intact.
+
+### Badlands checkpoint 4, bank candidates
+
+Local R7 grids from checkpoint 3 remain the baseline. Compare the same 1 m samples, excluding water and base, at 2048 m High. R11 smooths and offsets the banks. R12 widens from the existing low edge. R14 uses a variable slope and contributing area to widen selected low channels while retaining the high ground. R15 reverses only cuts that increased local depression depth relative to R7. Use the saved float32 grids for verification.
+
+| Seed | Bank share above 45 deg R7 / R15 | Whole surface above 45 deg R7 / R15 | Below 12 deg R15 | Deepest cut vs main |
+|---|---|---|---|---|
+| 0 | 6.40% / 4.46% | 14.49% / 13.59% | 34.02% | 25.00 m |
+| 7 | 12.47% / 8.45% | 16.28% / 15.02% | 39.47% | 24.46 m |
+| 21 | 10.80% / 6.78% | 14.55% / 13.44% | 45.99% | 24.99 m |
+
+- Measured on a fixed R7 bank mask for each seed. Use erosion.blur at 35 cells to measure local height SD and mean relative elevation. Multiply inverse smoothsteps over SD 9 to 24 m and relative elevation 0.47 to 0.64 (25-cell blur). Require product above 0.66 and 12-cell mean bank weight above 0.045. Bank weight is smoothstep over gradient 0.2 to 0.75 on the 2-cell blur.
+- R14 deepened depressions by over 1 m at 3 / 329 / 50 samples. R15 compares erosion.fill(surface) minus surface to R7 on all 2048 by 2048 samples. Worst increase below 0.000004 m. Existing depressions remain. Summit position and height, and heights above 65% of the original relief range, stayed exact versus R7 on all three seeds.
+- Local banks11.py, banks12.py, banks14.py and cap15.py. Offline comparison only. No Wall preset changes.
+
+### Clustered Mounds implementation, D221
+
+- In Badlands choose Style > Clustered Mounds (clustered_mounds, index 2). Keep Wall & Pinnacles (0) and Mounds (1). Existing presets retain their original keys. The new style bends the two nearest-site queries together, varies mound height in patches and feeds the changed base into the existing Mounds erosion and rills. The new composition can move landmarks. Unlike the R5 offline study, it does not anchor a summit.
+- [Original versus Clustered Mounds](../realism/c258_lg093_clustered.png) shows the actual node output in clay and temporary strata, original left. [Three seeds](../realism/c259_lg093_clustered_seeds.png) show 0, 7 and 21. As in c254, sample every third height for display. Single-tile High, 2048 m. More low hills and open space than R5. Peak spacing CV 0.230 / 0.342 / 0.232 against 0.239 / 0.270 / 0.231 on Mounds. Strongest spacing change on seed 7. The under-12-degree share rose to 28.67 / 35.38 / 33.22%. No uniform spacing improvement claimed.
+- Headless Blender 5.2.3. Rebuilt node_groups.blend at GROUP_VERSION 165. T1 PASS (2.73% worst), T24 PASS (15 groups), T52 PASS (legacy Wall and Mounds), T57 PASS (seed response, distinct styles, erosion key, exact switch back and preset restoration). T57 checks behavior, not final aesthetic limits.
+- Additional local actual.py checks. Created 200 m Preview scenes on main version 164 for both existing styles and reopened on version 165 with identical sorted vertex coordinates. New style also reopened exactly. Preview seed 0 following T1 at 100 m and 1 km differed by 0.204% and 0.793% from 10 m. Across seeds 0 / 7 / 21, switching the existing object to the High settings and evaluating took 14.48 / 14.60 / 14.58 s, then 7.46 / 7.47 / 7.44 s on cached re-evaluation. Single run per seed. These are not interactive viewport timings.
+- Full suite, final visual approval and branch review remain open. No change to the production Wall recipe.
+
+### Wall bank review after 34b71bd
+
+- Compare [R15](../realism/c260_lg093_banks.png) and [R16](../realism/c261_lg093_banks.png). Both use R7 on the left and a new candidate on the right, clay above temporary strata, same 960 m window on seed 21 sampled at 2 m. [R16 full views](../realism/c262_lg093_wall.png) show seeds 0, 7 and 21. R16 eases sharp lips and widens the foot of banks in low-relief areas. The bends look less serrated but some edges lose definition.
+- R16 bank share above 45 degrees on the same mask is 3.95 / 6.73 / 5.37%. Whole-surface share above 45 degrees is 13.39 / 14.51 / 13.08%, under 12 degrees 33.96 / 39.34 / 45.86%. Max cut versus main remains 25.00 / 24.46 / 24.99 m. Summit and upper heights stay exact relative to R7. Full-grid depression depth increases below 0.000003 m after correction. This does not guarantee every channel has an outlet. Scratch edges16.py and cap16.py.
+- Review R15 versus R16 before integrating any bank treatment. Both are offline studies on R7. Verify scale, cost, T1 and T52 before considering production Wall changes. Clustered Mounds implementation 34b71bd is independent.
+- 2026-12-24 Mike approved Clustered Mounds and the softer Wall bank direction c261. Integrate on the shared erosion grid, check actual meshes before merge. Reserve T58 for Wall behavior.
+
+### Integrated Wall review, 2026-12-24
+
+- Wall & Pinnacles only. Erosion Amount scales the new pass on the existing padded erosion grid. Follow plateau flow and extend a variable slope from the low channel bed. Smooth the target bed before cutting its shoulders. Blurring the cut itself left more sharp steps. Update wear and recompute flow after fill. No new mesh subdivisions or library changes. Existing Wall scenes get a new erosion key and terrain changes on regeneration. Neither Mounds recipe uses this pass.
+- [Seed 0](../realism/c263_lg093_wall.png) compares main left and integrated right. [Seed 21 banks](../realism/c264_lg093_banks.png) compare R7 left with integrated right on the c261 window. Clay above temporary strata. [Three seeds](../realism/c265_lg093_seeds.png) show integrated output. Single-tile 2048 m High, display every third sample except every second in the close-up.
+- Seeds 0 / 7 / 21. On the fixed R7 mask above, bank share over 45 degrees moved from main 9.14 / 15.97 / 14.78% to 7.93 / 10.75 / 8.31%. Still steeper overall than R16. In the close-up some bends look angular and the lower junction loses definition. Under 12 degrees moved from 40.28 / 46.92 / 53.31% to 34.67 / 40.10 / 46.31%. Summit XY unchanged and height within 0.4 mm. Finished mesh cuts up to 23.76 m and local rises up to 5.01 m versus main. The intermediate shaping pass only cuts. Final fill and downstream mesh detail can change heights in both directions.
+- Blender 5.2.3 through tests/blender.sh. T1 PASS (2.73% worst), T52 PASS (Wall relief 154.9 m, pediment 0.016 m, over 60 degrees 7.7%), T57 PASS and T58 PASS. A first T58 caught tiny negative blur residue. Clamp cuts at zero. Reran T58 separately after adding a requirement to halve the steepest step on the synthetic channel. Measured 60.4% reduction there.
+- Local bed_wallbanks.py and bed_actualmeasure.py. Switching an existing object and evaluating from a fresh erosion key took 14.51 / 14.40 / 14.46 s. Cached re-evaluation exact at 7.31 / 7.30 / 7.32 s. One run per seed, no live viewport measurements. Integrated visual sign-off, Full and branch review pending.
+- 2026-12-24 Mike approved integrated Wall c263 through c265 on 60ef6aa including the change on regeneration. Moved LG-093 to review. Full started unfiltered on 60ef6aa.
+- Review of finished low slopes. RMS height difference from a 5 by 5 mean on the under-12-degree samples, excluding the 40-cell edge, seeds 0 / 7 / 21. Main 0.046 / 0.046 / 0.041 m, integrated 0.051 / 0.047 / 0.042 m. The largest change is about 5 mm. This measures total roughness, distinct from the rill-only T52 check.
+- Full 54/54 PASS on 60ef6aa, Blender 5.2.3, LG_ONLY unset. Summed test times 3943.50 s. Standalone caves took 1598.66 s. Other tests totaled 2344.84 s. T32 alone took 899.20 s. See [review](../reviews/LG-093-badlands.md).
+- Position-based check of c263. Round XY to the nearest metre and require one height at each of 2049 squared positions. Gradient on the first 2048 squared samples, omit 40 cells at each edge from numerator only. Below 12 degrees was 40.27662277% on main and 34.66594219% on branch. Proposed seed-0 maximum 34.70% allows 0.03406 percentage points. Pending Mike's exact limit decision. Use T52's existing Wall object.
+- Isolated visibleprobe.py used visible extrema for the Wall pass while keeping flow routing on the padded grid. On seeds 0 / 7 / 21 flat share became 34.7352 / 40.1824 / 46.4818%. Absolute height differences at p95 were 0.073 / 0.101 / 0.165 m, maxima 0.403 / 0.866 / 1.756 m. Not applied. Changing normalization would require a new measured limit and revalidation.
+
+### Repeat performance checks
+
+Ryzen 9 7950X3D, Windows, Blender 5.2.3 headless, add-on 0.1.0, groups 164 and 165. Three runs per row, seed 0. Factory reset before timing Add Badlands, disable base and water, clear erosion key, select target settings and evaluate vertex coordinates. Includes initial default Wall creation even for Mounds. Cached times use an object update and another read with the same key. Coordinates matched in every repeat evaluation. 200 m Preview and 2048 m High. These are not interactive viewport measurements.
+
+| Revision | Size | Style | Build median / max (s) | Cached median / max (s) |
+|---|---|---|---|---|
+| f74abfd | 200 m | wall | 14.581 / 14.877 | 0.468 / 0.469 |
+| f74abfd | 200 m | mounds | 14.359 / 14.383 | 0.409 / 0.409 |
+| f74abfd | 2048 m | wall | 21.395 / 21.455 | 7.298 / 7.309 |
+| f74abfd | 2048 m | mounds | 20.534 / 20.623 | 6.410 / 6.422 |
+| 60ef6aa | 200 m | wall | 15.098 / 15.119 | 0.462 / 0.469 |
+| 60ef6aa | 200 m | mounds | 14.696 / 14.718 | 0.408 / 0.411 |
+| 60ef6aa | 200 m | clustered_mounds | 14.844 / 14.925 | 0.479 / 0.481 |
+| 60ef6aa | 2048 m | wall | 21.886 / 21.945 | 7.303 / 7.309 |
+| 60ef6aa | 2048 m | mounds | 20.848 / 20.876 | 6.428 / 6.428 |
+| 60ef6aa | 2048 m | clustered_mounds | 21.993 / 22.045 | 7.444 / 7.463 |
+- 2026-12-24 Mike approved resolving review with the 34.70% ceiling and keeping the approved Wall. 0842ce8 reuses the existing T52 rills-on vertices and bins by XY. Seed 0 passed at 34.665942% and the archived pre-change mesh failed at 40.276623%, including reversed point order. Retain the padded solver range for upstream drainage. Only visible vertices contribute to the acceptance measure. The separate visible-extrema experiment missed the new limit. No changes to shared test helpers or executable add-on behavior, verified by comparing Python syntax trees against 60ef6aa.
+- 2026-12-24 Mike approved squash merge and push after the three checks pass. Blender 5.2.3 targeted rerun on 0842ce8 passed T52 (91.36 s, 34.665942% under 12 degrees), T57 (51.32 s) and T58 (0.53 s). Full 54/54 on 60ef6aa remains applicable per CODING targeted-fix rule.

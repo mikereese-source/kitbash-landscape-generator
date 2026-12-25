@@ -2252,6 +2252,23 @@ def t52_crease(z, L=2.0, deg=20.0, steep=45.0, edge=40):
     return 100.0 * float((turn[on] > deg).mean())
 
 
+def t52_wall_flats(points):
+    # Match c263 on seed 0 despite lateral rock displacement and vertex reordering (Mike, LG-093).
+    n = 2049
+    check(points.shape == (n * n, 3), f"Wall expected {n*n} XYZ points, got {points.shape}")
+    xy = np.rint(points[:, :2]).astype(np.int32) + n // 2
+    check(xy.min() >= 0 and xy.max() < n, f"Wall grid expected 0..2048, got {xy.min()}..{xy.max()}")
+    heights = np.full((n, n), np.nan)
+    heights[xy[:, 1], xy[:, 0]] = points[:, 2]
+    missing = np.count_nonzero(~np.isfinite(heights))
+    check(missing == 0, f"Wall expected one finite height per metre, {missing} grid sites missing")
+    # c263 counts interior flats against the full 2048-square sample, allowing 0.03406 percentage points (LG-093).
+    slope = np.hypot(*np.gradient(heights[:-1, :-1]))
+    share = 100.0 * np.count_nonzero(slope[40:-40, 40:-40] < np.tan(np.deg2rad(12))) / slope.size
+    check(share <= 34.70, f"Wall ground under 12 degrees: {share:.6f}% exceeds 34.70% (c263)")
+    return share
+
+
 @test("T52", "Badlands rills: fall-line flutes with knife ridges on steep ground after erosion, each style at its own strength")
 def _t52():
     # LG-092 (Mike chose B + D on c206, 2026-11-26): the Done-when measures on the finished 2 km High mesh, at the values on board c207.
@@ -2283,7 +2300,11 @@ def _t52():
         check(abs((hi - lo) - L5["relief"]) <= 0.02 * L5["relief"], f"{style}: relief (1-99%) within 2% of main's {L5['relief']} m: {hi - lo:.1f} m")
         # The pediment stays smooth: the rills' change on ground under 15 deg, by switching the socket off on this mesh (the same points).
         mod = lg.landscape_modifier(ob)
-        z1 = evaluated_points(ob)[:, 2]
+        points = evaluated_points(ob)
+        if style == "wall":
+            check(ob.lg.seed == 0, f"c263 requires Wall seed 0, got {ob.lg.seed}")
+            out.append(f"Wall under 12 degrees {t52_wall_flats(points):.6f}%")
+        z1 = points[:, 2]
         lg.nodes.input_socket(mod, "Rills").value = 0.0
         ob.update_tag()
         z0 = evaluated_points(ob)[:, 2]
@@ -2668,6 +2689,83 @@ def mountain_fins():
                     bpy.data.objects.remove(imported, do_unlink=True)
                     bpy.context.view_layer.objects.active = ob
     return "zero folds, seeds 0/7/21 at both resolutions and seed 0 Preview PLY"
+
+
+@test("T57", "Badlands: opt-in Clustered Mounds and legacy layout round trip")
+def clustered_mounds():
+    from kitbash_landscape_generator import presets
+
+    fresh_scene()
+    ob = add("badlands", square=200.0)
+    styles = lg.TYPES["badlands"]["styles"]
+    order = [(s["key"], s["index"]) for s in styles[:3]]
+    expected = [("wall", 0), ("mounds", 1), ("clustered_mounds", 2)]
+    check(order == expected, f"Expected styles {expected}, got {order}")
+    check(ob.lg.style_key == "wall", f"Expected default wall, got {ob.lg.style_key}")
+
+    def surface():
+        points = evaluated_points(ob)
+        check(len(points) > 1000, f"Expected over 1000 points, got {len(points)}")
+        invalid = np.count_nonzero(~np.isfinite(points))
+        check(invalid == 0, f"Expected finite geometry, got {invalid} invalid coordinates")
+        check(np.ptp(points[:, 2]) > 0, f"Expected positive relief, got {np.ptp(points[:, 2])}")
+        return points[np.lexsort((points[:, 2], points[:, 1], points[:, 0]))]
+
+    ob.lg.style = "mounds"
+    original = surface()
+    old_key = ob.get("lg_erosion_key")
+    ob.lg.style = "clustered_mounds"
+    clustered = surface()
+    key = ob.get("lg_erosion_key")
+    check(key and key != old_key, f"Expected distinct erosion keys, got {old_key} and {key}")
+    check(not np.allclose(original[:, 2], clustered[:, 2]), "Layouts look identical")
+    saved = presets.capture(ob.lg, lg.CONTROL_PROPS)
+    check(saved["style"] == "clustered_mounds", f"Expected clustered_mounds preset, got {saved['style']}")
+    ob.lg.seed += 1
+    check(not np.allclose(clustered[:, 2], surface()[:, 2]), "Clustered Mounds ignores seed")
+    ob.lg.seed = saved["seed"]
+    ob.lg.style = "mounds"
+    check(np.array_equal(original, surface()), "Original Mounds changed after switching back")
+    presets.apply(ob.lg, saved, lg.TYPES)
+    lg.sync_object(ob)
+    check(ob.lg.style == "clustered_mounds" and ob.get("lg_erosion_key") == key, "Wrong preset layout or erosion")
+    check(np.array_equal(clustered, surface()), "Restored layout changed")
+    return "distinct layouts, seed response, exact original and preset round trips"
+
+
+@test("T58", "Badlands: Wall gullies follow erosion amount and leave Mounds alone")
+def wall_gullies():
+    from types import SimpleNamespace
+
+    er = lg.erosion
+    for style in ("wall", "mounds", "clustered_mounds"):
+        for amount in (0.0, 0.35, 0.7):
+            props = SimpleNamespace(style_key=style, seed=7, erosion_amount=amount)
+            settings = lg._erosion_settings(lg.TYPES["badlands"], props, 512)
+            strength = settings.get("wall_gullies", 0.0)
+            want = amount if style == "wall" else 0.0
+            check(strength == want, f"{style} at {amount}: expected strength {want}, got {strength}")
+
+    # Isolate bank shaping on an incised plain and a high table (LG-093).
+    y, x = np.mgrid[0:129, 0:193] / 192.0
+    h = 0.012 * y + 0.084 * (x > 0.55) - 0.026 * (abs(x - 0.25) < 0.018)
+    opts = dict(seed=7, scale=0.375, passes=1, incision=0.0, uplift=0.0, soften=0.0,
+                floor_width=0, floor_carve=0, finish_blur=0, final_slump=0, slump_every_pass=0)
+    base = er.erode(h, opts)
+    opts["wall_gullies"] = 0.7
+    shaped, masks = er.erode(h, opts, masks=True)
+    check(np.array_equal(shaped, er.erode(h, opts)), "Wall erosion is not repeatable")
+    check(np.array_equal(masks[0], er.erosion_masks(shaped)), "Stale flow after bank shaping")
+    check(np.isfinite(shaped).all() and np.all(shaped <= base), "Wall cuts raised terrain or made invalid heights")
+    check(np.any(shaped[:, :80] < base[:, :80]), "Low banks did not retreat")
+    # Require half the step removed, 10.4 percentage points below the observed 60.4% (LG-093).
+    def bank_step(z):
+        return np.max(np.abs(np.diff(z[:, :80], axis=1)))
+    limit = 0.5 * bank_step(base)
+    check(bank_step(shaped) < limit, f"Wall bank step {bank_step(shaped)} must be below {limit}")
+    check(np.any(shaped[:, 120:] < base[:, 120:]), "High gullies missing")
+    check(shaped.max() == base.max(), f"Expected summit {base.max()}, got {shaped.max()}")
+    return "Wall only, repeatable bank and plateau cuts with updated flow"
 
 
 print("\n=== KitBash Landscape Generator tests ===")

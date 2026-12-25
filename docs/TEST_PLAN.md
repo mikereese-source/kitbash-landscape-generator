@@ -67,9 +67,9 @@ LG_SUITE=full bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P
 | Mode | Current scope | Use |
 |---|---|---|
 | Quick | T18, T19, T7a, T24 | Add, list, type keys and prebuilt groups. Target under two minutes. |
-| Landscape | 44 tests including T30, T41 and T56 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
+| Landscape | 46 tests including T30, T41, T56, T57 and T58 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
 | Caves | T14, T15, T31, T32, T33, T35, T36, T37 | Standalone caves. Also run T30 and T41 when the integration changes. |
-| Full (default) | All 52 registered tests | Required before merging to main and at integration and release gates. |
+| Full (default) | All 54 registered tests | Required before merging to main and at integration and release gates. |
 
 LG_ONLY=T1,T50,T22 narrows the selected mode. For a gate leave LG_ONLY unset. New tests enter Full and Landscape automatically unless listed as cave-only. The separate Blender 5.3 picker check and interactive review remain required for LG-097.
 
@@ -151,3 +151,21 @@ Match c240 camera, light, material and Preview grid. Check broken rims, relief i
 ### LG-102 valley and rock study
 
 Match c244 Preview settings. Check the center 80 m square for local height variation (RMS deviation from radius 4 blur), inspect slope breaks, compare crater relief, grid and downhill outlets.
+
+### LG-093 Badlands flats
+
+Reproduce LG-092 Wall, Mounds and South Dakota lidar metrics with m92.py. Keep its 40-cell exclusion and full grid denominator. Split the under-12-degree share by relative elevation to locate excess flats. Compare a Wall-only upper relief study at fixed scale and lighting. Track smooth lower ground, steep faces and retained relief. Run T1 immediately on any erosion change, then measure multiple seeds and review clay and shaded views before sign-off.
+
+### LG-093 Wall and Mounds follow-up
+
+Compare 0, 7 and 21 to their own baselines. Measure flat and steep shares, low-slope roughness, maximum Wall cut, summit drift and spacing of prominent Mounds. Check for shape distortion, abrupt banks and repetitive silhouettes in matched clay and material views. Keep scratch treatments out of production pending visual review.
+
+### LG-093 Clustered Mounds style (T57)
+
+Keep Wall and Mounds keys and indices. Check a distinct, finite, reproducible clustered surface, style restoration from preset, switching back to original Mounds, seed response and the erosion cache. Verify old style heights against pre-change samples, check library version with T24 and run T1 plus T52. Compare actual builds at seeds 0, 7 and 21. Keep Wall erosion work isolated for visual review.
+
+### LG-093 integrated Wall (T58)
+
+Full passed 54/54 on 60ef6aa, 2026-12-24. T52 reuses the finished seed-0 Wall mesh at 2048 m High. Require one finite height per 1 m site. Following c263, count samples under 12 degrees excluding the 40-cell border and divide by the full 2048 squared area. Mike approved a maximum of 34.70%, allowing 0.03406 percentage points over 34.665942%.
+
+Check the Wall-only setting across erosion amounts, a fixed synthetic channel and elevated plateau, deterministic results, unchanged other styles and the existing T1 and T52 limits. Inspect the three real 2048 m builds and compare bank steepness to main on a fixed mask.

@@ -2768,6 +2768,69 @@ def wall_gullies():
     return "Wall only, repeatable bank and plateau cuts with updated flow"
 
 
+@test("T59", "Loose slopes at 1 m and Linear bypass (LG-094)")
+def _t59():
+    # An accelerated guide must preserve every spill height, including ties and flat floors (Mike, LG-094).
+    from kitbash_landscape_generator import erosion as er
+    rng = np.random.default_rng(94)
+    y, x = np.indices((47, 69))
+    bowl = np.maximum(abs(y-23), abs(x-34)).astype(float)
+    for case, z in (("bowl", bowl), ("plateau", np.minimum(bowl, 12)),
+                    ("terraces", rng.integers(0, 9, bowl.shape).astype(float)),
+                    ("ramp", x + 0.25*y), ("flat", np.zeros_like(bowl))):
+        guide = er._cinder_fill(z, 0.0001)
+        reference = er.fill(z, 0.0001)
+        check(np.array_equal(guide, reference),
+              f"{case}: {np.count_nonzero(guide != reference)} drainage heights differ from priority flood")
+
+    # Match the measurement boards. Seed 0, 2048 m High, no water/base, last edge excluded (Mike, LG-094).
+    results = []
+    for style, lo, hi in (("crescent", 28, 30), ("star", 31, 33), ("cinder", 32, 34)):
+        fresh_scene()
+        ob = add("volcano" if style == "cinder" else "dunes")
+        ob.lg["size_x"] = ob.lg["size_y"] = 2048.0
+        ob.lg["final"] = True
+        ob.lg.style = style
+        lg.sync_object(ob)
+        points = evaluated_points(ob)
+        # T9 checks default styles only. Guard Star and Cinder against false rockfall too (LG-094).
+        image = bpy.data.images[ob["lg_erosion_img"]]
+        rgba = np.empty(len(image.pixels), dtype=np.float32)
+        image.pixels.foreach_get(rgba)
+        talus = rgba[3::4]
+        check(np.all(talus == 0), f"{style}: expected no rockfall, got {np.count_nonzero(talus)} talus samples")
+        check(np.any(rgba[2::4] > 0.5), f"{style}: expected settling deposits, max change {rgba[2::4].max()}")
+        x, y = np.rint(points[:, :2] + 1024).astype(int).T
+        z = np.full((2049, 2049), np.nan, dtype=np.float32)
+        z[y, x] = points[:, 2]
+        check(np.isfinite(z).all(), f"{style}: missing or nonfinite samples on the 1 m grid")
+        height = ob.lg.height * 2048
+        check(abs(np.ptp(z) - height) < 0.01, f"{style}: expected {height} m relief, got {np.ptp(z)}")
+        z = z[:-1, :-1]
+        slope = np.degrees(np.arctan(np.hypot(*np.gradient(z))))
+        p99 = np.percentile(slope, 99)
+        check(lo <= p99 <= hi, f"{style}: slope p99 {p99:.2f} outside {lo} to {hi} degrees")
+        results.append(f"{style} {p99:.2f}")
+        if style == "crescent":
+            flat = 100 * np.mean(slope < 2)
+            check(43 < flat < 47, f"Expected 43 to 47% open sand below 2 degrees, got {flat:.2f}%")
+            ob.lg["final"] = False
+            ob.lg.style = "linear"
+            strength = lg.nodes.input_socket(lg.landscape_modifier(ob), "Erosion").value
+            check(strength == 0 and not ob.get("lg_erosion_want"), f"Linear retained map weight {strength} or a pending key")
+        elif style == "star":
+            check(slope.max() < 45, f"Star still exceeds 45 degrees, max {slope.max():.2f}")
+        else:
+            # Annulus 20 to 36 m on the 200 m board, centered on the upper tenth of relief (Mike, LG-094).
+            j, i = np.nonzero(z > z.min() + 0.9*np.ptp(z))
+            row, col = np.ogrid[:2048, :2048]
+            radius = np.hypot(row-j.mean(), col-i.mean()) * (200/2048)
+            rim = np.percentile(slope[(radius >= 20) & (radius <= 36)], 99)
+            check(32 <= rim <= 35, f"Cinder rim p99 {rim:.2f} outside 32 to 35 degrees")
+            results.append(f"rim {rim:.2f}")
+    return "slope p99 degrees " + ", ".join(results)
+
+
 print("\n=== KitBash Landscape Generator tests ===")
 for tid, name, ok, detail in RESULTS:
     print(f"{'PASS' if ok else 'FAIL'}  {tid:4} {name}: {detail}")

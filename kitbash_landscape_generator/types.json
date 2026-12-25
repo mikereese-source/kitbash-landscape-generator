@@ -100,6 +100,7 @@
       "styles": [
         {
           "key": "crescent",
+          "repose": true,
           "name": "Crescent",
           "desc": "Curved crests with a steep slip face (barchan dunes)",
           "index": 0,
@@ -120,6 +121,7 @@
         },
         {
           "key": "star",
+          "repose": true,
           "name": "Star",
           "desc": "Crests from several directions meeting at peaks",
           "index": 2,
@@ -461,6 +463,7 @@
         },
         {
           "key": "cinder",
+          "repose": true,
           "name": "Cinder Cone",
           "desc": "Small steep cone with a big bowl crater, like Sunset Crater",
           "index": 2,

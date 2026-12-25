@@ -45,8 +45,26 @@ assert settle("return")==mesa and strength()==1
 ob.name="Mike terrain"
 pick("canyon")
 pick("dunes")
+ob.lg.style="linear"
 settle("no erosion")
 assert ob.name=="Mike terrain" and strength()==0
+# Simulate a still-running Star worker so a fast CPU cannot hide the cached-map race (LG-094 review).
+import threading
+ob.lg.style="crescent"
+crescent=settle("crescent")
+assert crescent and strength()==1, f"Expected cached Crescent, got {crescent!r} at {strength()}"
+ob.lg.style="star"
+star=lg._pending[ob.name][1]
+lg._jobs[ob.name]={"key":star,"thread":threading.current_thread()}
+try:
+    ob.lg.style="crescent"
+    assert strength()==1 and ob.get("lg_erosion_want")==crescent, "Crescent cache did not return"
+    ob.lg.style="star"
+    assert ob.get("lg_erosion_want")==star and strength()==0, f"Pending Star showed stale map at {strength()}"
+finally:
+    lg._jobs.pop(ob.name,None)
+lg.sync_object(ob)
+assert settle("star")==star and strength()==1, "Star did not finish with the requested map"
 pick("glacial")
 time.sleep(.4)
 lg._erosion_timer()

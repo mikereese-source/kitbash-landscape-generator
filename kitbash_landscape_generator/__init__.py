@@ -232,7 +232,7 @@ def sync_object(ob):
     # Eroded types always use the drained primary shape; Erosion Amount 0 shows it with full fine detail
     # and no erosion run (the old tick box swapped in a weaker pre-erosion shape; Mike, Pass 4 review).
     has_erosion = bool(recipe.get("erosion"))
-    eroding = has_erosion and props.erosion_amount > 0
+    eroding = (has_erosion and props.erosion_amount > 0) or (st and st.get("repose"))
     values["Detail Floor"] = 4.0 * max(props.size_x, props.size_y) / EROSION_GRID[True] if eroding else 0.25  # 4 cells: resamples cleanly
     values["Primary"] = 1.0 if has_erosion else 0.0  # erosion builds on the drained primary shape (D55)
     for name, value in values.items():
@@ -320,6 +320,12 @@ def _erosion_settings(recipe, props, grid):
     er = dict(recipe.get("erosion", {}))
     for st in recipe.get("styles", ()):  # a style can change the erosion (Badlands Mounds: fine rills, not gullies)
         if st["key"] == props.style_key:
+            if st.get("repose"):
+                # Part of the style, independent of the hidden Erosion Amount (Mike, LG-094).
+                return dict(repose=st["key"], height=props.height, seed=props.seed,
+                            spacing=props.feature_scale / st["look"].get("feature_scale", recipe["feature_scale"]),
+                            wind=props.wind_direction,
+                            crater=props.crater_size, gullies=props.gullies)
             er.update(st.get("erosion", {}))
     for k in ("on", "amount"):
         er.pop(k, None)
@@ -354,7 +360,7 @@ def _erosion_update(ob, recipe, values):
     strength = nodes.input_socket(mod, "Erosion")
     # LG-097: a cache hit or disabled type also supersedes a queued request.
     _pending.pop(ob.name, None)
-    if not (recipe.get("erosion") and props.erosion_amount > 0):  # Amount 0: plain shape, no run
+    if not ((recipe.get("erosion") and props.erosion_amount > 0) or (_style_entry(props) or {}).get("repose")):
         ob["lg_erosion_want"] = ""
         strength.value = 0.0
         return
@@ -371,6 +377,9 @@ def _erosion_update(ob, recipe, values):
         return
     job = _jobs.get(ob.name)
     if job and job["key"] == key and job["thread"].is_alive():  # already eroding exactly this
+        # A cached style may have restored its map while this layout was settling (LG-094 review).
+        if (_style_entry(props) or {}).get("repose"):
+            strength.value = 0.0
         return
     strength.value = 0.0  # show the new shape now; the eroded one follows
     if bpy.app.background:
@@ -416,7 +425,8 @@ def _start_erosion(ob, grid, key):
     """Erode in the background so Blender stays responsive: a quick coarse pass shows at once, the full
     one replaces it when done (the engine is plain numpy and never touches Blender data)."""
     ob["lg_erosion_want"] = key
-    if grid > QUICK_GRID:
+    # Keep the node shape visible while the worker builds the fixed-resolution sand layout (Mike, LG-094).
+    if grid > QUICK_GRID and not (_style_entry(ob.lg) or {}).get("repose"):
         sample = _sample_shape(ob, QUICK_GRID)
         if sample:
             _apply_erosion(ob, _compute_erosion(*sample), None, 0.0)
@@ -480,6 +490,8 @@ def _sample_shape(ob, grid):
 
 def _compute_erosion(h, hard, settings, pad):
     """Pure numpy: safe on a worker thread."""
+    if "repose" in settings:
+        return erosion.repose(h[pad:-pad, pad:-pad], settings)
     z, (flow, cut, filled, landed) = erosion.erode(h, settings, hard, masks=True)
     crop = (slice(pad, -pad), slice(pad, -pad))
     # Wear and deposit scaled on the visible part only: the padding skewed the scale and the edge band (LG-075 review).
@@ -1449,6 +1461,9 @@ class LG_PT_main(Panel):
                 box.prop(props, "erosion_amount", slider=True)
                 if ob.name in _pending or ob.name in _jobs:  # so artists know the look is still coming (Mike)
                     box.label(text="Eroding... the eroded look follows in a moment", icon='TIME')
+            elif (_style_entry(props) or {}).get("repose") and ob.get("lg_erosion_want") and (
+                    ob.name in _pending or ob.name in _jobs):
+                box.label(text="Settling slopes...", icon='TIME')
             row = box.row(align=True)
             row.prop(props, "seed")
             row.operator(LG_OT_randomize.bl_idname, text="Randomize", icon='FILE_REFRESH')

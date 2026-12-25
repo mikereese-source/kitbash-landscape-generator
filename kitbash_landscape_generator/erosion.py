@@ -574,6 +574,243 @@ def badlands_wall(z, dx, scale, seed):
     return z - np.clip(bank + gully, 0.0, 0.21 * span)
 
 
+def _sample(a, x, y):
+    """Bilinear sampling with edge extension, in grid coordinates."""
+    x, y = np.clip(x, 0, a.shape[1] - 1), np.clip(y, 0, a.shape[0] - 1)
+    i, j = x.astype(int), y.astype(int)
+    u, v = x - i, y - j
+    right, down = np.minimum(i + 1, a.shape[1] - 1), np.minimum(j + 1, a.shape[0] - 1)
+    return (a[j, i]*(1-u) + a[j, right]*u)*(1-v) + (a[down, i]*(1-u) + a[down, right]*u)*v
+
+
+def _settle(z, dx, crescent=False):
+    """Slide broad slopes first. Interpolate the displacement so fine crests survive."""
+    angle = np.tan(np.deg2rad(31))
+    ny, nx = z.shape
+    for k, rounds in ((8, 35), (4, 24), (2, 18)):
+        padded = np.pad(z, ((0, -ny % k), (0, -nx % k)), mode="edge")
+        coarse = padded.reshape(padded.shape[0] // k, k, -1, k).mean((1, 3))
+        shift = slump(coarse, angle, dx*k, rounds) - coarse
+        x = (np.arange(nx) + 0.5) / k - 0.5
+        y = (np.arange(ny) + 0.5) / k - 0.5
+        z = z + _sample(shift, x, y[:, None])
+    return slump(z, angle, dx, 17 if crescent else 10)
+
+
+def _dunes(z, x, y, rng, noise, settings):
+    """Work in wind coordinates. Limit each dune to a local patch as spacing shrinks."""
+    scale = settings["spacing"]
+    c, s = np.cos(settings["wind"]), np.sin(settings["wind"])
+    u, v = scale*(x*c + y*s), scale*(y*c - x*s)
+    ny, nx = z.shape
+    cell = scale * 200 / (max(z.shape) - 1)
+
+    def patch(cx, cy, radius):
+        i = (nx-1)/2 + (cx*c - cy*s)/cell
+        j = (ny-1)/2 + (cx*s + cy*c)/cell
+        r = radius / cell
+        return (slice(max(0, int(j-r)), max(0, int(j+r)+1)),
+                slice(max(0, int(i-r)), max(0, int(i+r)+1)))
+
+    h = np.zeros_like(z)
+    extent = max(scale, 1)*100
+    if settings["repose"] == "crescent":
+        wind, sand = noise(32), noise(22)
+        u += 1.25*noise(16) + 0.36*noise(6)
+        v += 1.4*noise(21)
+        # Short chains share a local bearing and break up where sand is scarce (Mike, LG-094).
+        for i in range(round(85*(extent/100)**2)):
+            # Keep the chain origins fixed as the artist turns the wind (Mike, LG-094).
+            wx, wy = rng.uniform(-extent-5, extent+5, 2)
+            cx, cy = wx*c+wy*s, wy*c-wx*s
+            ix = int(np.clip(round((nx-1)/2 + (cx*c - cy*s)/cell), 0, nx-1))
+            iy = int(np.clip(round((ny-1)/2 + (cx*s + cy*c)/cell), 0, ny-1))
+            if sand[iy, ix] < -0.94:
+                continue
+            yaw = np.clip(wind[iy, ix]*0.21, -0.4, 0.4)
+            size = rng.uniform(0.58, 1.15)
+            for j in range(rng.choice([1, 2, 3, 4], p=[0.35, 0.28, 0.22, 0.15])):
+                length = size*rng.uniform(0.65, 1.05)
+                width = rng.uniform(7, 15)*length
+                if j:
+                    cy += width*rng.uniform(0.85, 1.6)
+                    cx += yaw*width + rng.uniform(-8, 8)
+                m = patch(cx, cy, 62)
+                across = (v[m]-cy)/width
+                along = (u[m]-cx-yaw*(v[m]-cy))/length
+                across *= 1 + rng.uniform(-0.42, 0.42)*np.clip(across, -1, 1)
+                rim = rng.uniform(3.5, 9)*across**2 + 1.1*np.sin(across*3+rng.uniform(0, 6.28))
+                crest = np.maximum(0, 1-across**2)**rng.uniform(0.51, 1.2)
+                crest *= np.clip(1+0.27*sand[m]+0.24*across, 0.28, 1.12)
+                body = crest + np.minimum((along-rim)/rng.uniform(10, 17), (rim-along)/1.28)
+                h[m] = np.maximum(h[m], length*body)
+                if j:
+                    yaw += 0.24*np.sin(i+j)
+        ground = z*(0.055+0.945*smoothstep(blur(z, 5), 0.092, 0.35))
+        ground *= 0.12+0.72*smoothstep(sand, -1, 1)
+        return np.maximum(h, ground) + 0.16*np.minimum(h, ground) + 0.012*noise(9)
+
+    # Star dunes have three or four curved arms and a shorter spur off each arm (Mike, LG-094).
+    u += 2.4*noise(34) + 0.55*noise(10)
+    v += 2.4*noise(34) + 0.55*noise(10)
+    extra = int(np.ceil((extent-100)/50))
+    for row in range(-2-extra, 3+extra):
+        for col in range(-2-extra, 3+extra):
+            cx = 10 + 54*col + rng.uniform(-17, 17)
+            cy = 5 + 50*row + rng.uniform(-15, 15)
+            height = rng.uniform(4, 9) if col or row else 10
+            cx, cy = cx*c+cy*s, cy*c-cx*s
+            m = patch(cx, cy, 92)
+            r = np.hypot(u[m]-cx, v[m]-cy)
+            theta = np.arctan2(v[m]-cy, u[m]-cx)
+            arms = rng.integers(3, 5)
+            phi = rng.uniform(0, 6.28)
+            peak = height-r*0.55
+            for j in range(arms):
+                angle = theta-phi-j*2*np.pi/arms+rng.uniform(-0.36, 0.36)+rng.uniform(-0.016, 0.016)*r
+                along, cross = r*np.cos(angle), r*np.sin(angle)
+                slope = rng.uniform(0.13, 0.26)
+                back = np.maximum(0, -along)
+                peak = np.maximum(peak, height-abs(along)*slope-abs(cross)*0.51-back)
+                spur = np.maximum(0, along-height*1.35)
+                peak = np.maximum(peak, height-along*slope-abs(cross+spur*0.45)*0.52-spur*0.21-back)
+            h[m] = np.maximum(h[m], peak)
+    return h + 0.30*blur(z, 2) + 0.15*noise(9)
+
+
+def _cinder_fill(z, slope):
+    """Priority flood from the edge of ground already known to drain."""
+    n, m = z.shape
+    eps = max(1e-7, slope)
+    width = m + 2
+    offsets = [di*width + dj for di, dj in D8]
+    a = np.pad(z, 1, constant_values=-np.inf).ravel()
+    done = np.ones((n+2, m+2), dtype=bool)
+    done[2:-2, 2:-2] = False
+    done = done.ravel()
+    edge = np.flatnonzero(done & np.isfinite(a))
+    # Any uphill path from the edge with at least eps rise per step is already at its lowest possible height. Grow all such paths in parallel (Mike, LG-094).
+    steps = np.array(offsets)
+    # Bound the number of batches on winding channels. Any unfinished paths are handled by the same heap as the basins (Mike, LG-094).
+    for _ in range(max(n, m)):
+        if not edge.size:
+            break
+        neighbors = edge[:, None] + steps
+        edge = neighbors[(~done[neighbors]) & (a[neighbors] >= a[edge, None] + eps)]
+        done[edge] = True
+        edge = np.unique(edge)
+    # Only the unresolved basins and their immediate outlets need the heap (Mike, LG-094).
+    remaining = np.flatnonzero(~done)
+    border = np.zeros_like(done)
+    for delta in offsets:
+        border[remaining + delta] = True
+    indices = np.flatnonzero(border & done)
+    heap = list(zip(a[indices].tolist(), indices.tolist()))
+    heapq.heapify(heap)
+    # Flat Python containers keep NumPy scalar indexing out of the heap loop (Mike, LG-094).
+    seen = bytearray(done)
+    heights = a.tolist()
+    while heap:
+        h, i = heapq.heappop(heap)
+        for delta in offsets:
+            j = i + delta
+            if not seen[j]:
+                seen[j] = 1
+                v = max(heights[j], h + eps)
+                heights[j] = v
+                heapq.heappush(heap, (v, j))
+    return np.asarray(heights, dtype=z.dtype).reshape(n+2, m+2)[1:-1, 1:-1]
+
+
+def _cinder(z, x, y, dx, rng, noise, settings):
+    """Break the crater lip, then re-route runoff as the large gullies deepen."""
+    summit = z > 0.9*z.max()
+    u, v = x-x[summit].mean(), y-y[summit].mean()
+    # Follow the node recipe's cone radius, including its short-side cap (Mike, LG-094).
+    radius = min(84/settings["spacing"], 1.1*max(10, min(np.ptp(x), np.ptp(y))/2-9.2))
+    r = np.hypot(u, v)*84/radius
+    rim = 28 + 50.4*(settings["crater"]-0.5)
+    theta = np.arctan2(v, u)
+    angle = theta + rng.uniform(-2, 2)
+    lip = np.exp(-((r-rim)/8)**2)
+    breach = np.exp((np.cos(angle)-1)/0.21**2) + 0.48*np.exp((np.cos(angle-2.1)-1)/0.24**2)
+    offset = (1.8*np.sin(3*angle)+1.3*np.cos(5*angle)+3.2*breach)*np.exp(-((r-rim+2)/17)**2)
+    offset *= radius/84
+    a = _sample(blur(z, 3), (x-x.min()+offset*np.cos(theta))/dx, (y-y.min()+offset*np.sin(theta))/dx)
+    a += lip*(1.6*np.sin(angle)-3.2*breach+0.55*np.cos(7*angle))
+    flank = smoothstep(r, rim-2, rim+12)*(1-smoothstep(r, 62, 87))
+    a += 0.18*noise(4)*flank + 0.18*noise(11) + 0.42*noise(16)*flank
+    if settings["gullies"] == 0:
+        return a
+    strength = 0.55 + 0.83*smoothstep(noise(21), -1, 1)
+    for _ in range(3):
+        guide = _cinder_fill(blur(a, 2), 0.0001)
+        rcv = routing(guide, dx, rng, jitter=0.16)[0]
+        area = np.ones(rcv.size)
+        for group in levels(rcv):
+            ix = group[rcv[group] >= 0]
+            np.add.at(area, rcv[ix], area[ix])
+        q = area.reshape(a.shape)
+        main = blur(np.clip(np.log(np.maximum(q/150, 1))/3.5, 0, 1), 4)
+        side = blur(np.clip(np.log(np.maximum(q/22, 1))/3, 0, 1), 1)
+        a -= (main*6.8+side*0.33)*flank*strength*(2*settings['gullies'])
+    toe = blur(main*smoothstep(r, 56, 71), 6)
+    return a + toe*4.4*settings['gullies']*(1-smoothstep(r, 73, 91)) + 0.055*noise(2)*flank
+
+
+def repose(h, settings):
+    """Loose material in a 200-unit reference square, independent of scene units and mesh detail."""
+    style = settings["repose"]
+    target = settings["height"]*200
+    if target <= 0 or np.ptp(h) <= 1e-12:
+        return np.zeros_like(h), np.zeros_like(h), np.full_like(h, 0.5), np.zeros_like(h)
+    rng = np.random.default_rng(94 + settings["seed"])
+    ny, nx = h.shape
+    grid = max(h.shape)-1
+    dx = 200/grid
+    y, x = np.indices(h.shape, dtype=float)
+    x, y = (x-(nx-1)/2)*dx, (y-(ny-1)/2)*dx
+
+    def noise(radius):
+        # Crop a common random field to the tile aspect, extending the last cell to its endpoint (Mike, LG-094).
+        field = blur(rng.standard_normal((grid, grid)), radius)
+        field = (field-field.mean())/max(field.std(), 1e-12)
+        i, j = (grid+1-nx)//2, (grid+1-ny)//2
+        return np.pad(field, ((0, 1), (0, 1)), mode="edge")[j:j+ny, i:i+nx]
+
+    reference = {"crescent": 1, "star": 9, "cinder": 26}[style]
+    z = (h-h.min()) * (reference/np.ptp(h))
+    if style == "cinder":
+        surface = _cinder(z, x, y, dx, rng, noise, settings)
+    else:
+        surface = _dunes(z, x, y, rng, noise, settings)
+    # Compensate once for summit loss. Height remains the artist's choice even above repose (Mike, LG-094).
+    gain = target/max(np.ptp(surface), 1e-12)
+    for attempt in range(2):
+        before = surface*gain
+        settled = _settle(before, dx, style == "crescent")
+        ratio = target/max(np.ptp(settled), 1e-12)
+        if abs(ratio-1) < 0.003 or target > reference*1.5:
+            break
+        gain *= ratio**1.2
+    z = (settled-settled.min())*(ratio/200)
+    if style == "crescent":
+        # A slip face spans only a few cells. Precompensate for the node image's cubic B-spline (1, 4, 1)/6 at texel centers, with clamped edges (Mike, LG-094).
+        source = z
+        for _ in range(2):
+            filtered = z
+            for axis in (0, 1):
+                a = np.swapaxes(filtered, axis, 0)
+                p = np.pad(a, ((1, 1), (0, 0)), mode="edge")
+                filtered = np.swapaxes((p[:-2]+4*a+p[2:])/6, axis, 0)
+            z = z + (source-filtered)
+    change = (settled-before)/200
+    deposit = np.maximum(change, 0)
+    # Settled sand and cinder are deposits. Reserve talus for rockfall (LG-080, T9).
+    return (z, erosion_masks(z), change_mask(np.maximum(-change, 0), deposit, target/200),
+            np.zeros_like(z))
+
+
 def erode(h, settings=None, hard=None, masks=False):
     """h: 2D heights, landscape-relative (height / size). hard: optional 0..1 hard rock from the recipe
     (cliff bands, caprock, crests): cuts slower, rests steeper, isn't softened. Returns eroded heights."""

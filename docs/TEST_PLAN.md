@@ -67,9 +67,9 @@ LG_SUITE=full bash tests/blender.sh -b --factory-startup --python-exit-code 1 -P
 | Mode | Current scope | Use |
 |---|---|---|
 | Quick | T18, T19, T7a, T24 | Add, list, type keys and prebuilt groups. Target under two minutes. |
-| Landscape | 46 tests including T30, T41, T56, T57 and T58 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
+| Landscape | 47 tests including T30, T41 and T56 through T59 | Landscape changes, including cave cuts and face counts. Target under 20 minutes. |
 | Caves | T14, T15, T31, T32, T33, T35, T36, T37 | Standalone caves. Also run T30 and T41 when the integration changes. |
-| Full (default) | All 54 registered tests | Required before merging to main and at integration and release gates. |
+| Full (default) | All 55 registered tests | Required before merging to main and at integration and release gates. |
 
 LG_ONLY=T1,T50,T22 narrows the selected mode. For a gate leave LG_ONLY unset. New tests enter Full and Landscape automatically unless listed as cave-only. The separate Blender 5.3 picker check and interactive review remain required for LG-097.
 
@@ -169,3 +169,17 @@ Keep Wall and Mounds keys and indices. Check a distinct, finite, reproducible cl
 Full passed 54/54 on 60ef6aa, 2026-12-24. T52 reuses the finished seed-0 Wall mesh at 2048 m High. Require one finite height per 1 m site. Following c263, count samples under 12 degrees excluding the 40-cell border and divide by the full 2048 squared area. Mike approved a maximum of 34.70%, allowing 0.03406 percentage points over 34.665942%.
 
 Check the Wall-only setting across erosion amounts, a fixed synthetic channel and elevated plateau, deterministic results, unchanged other styles and the existing T1 and T52 limits. Inspect the three real 2048 m builds and compare bank steepness to main on a fixed mask.
+
+### LG-094 loose slopes (T59)
+
+Use seed 0 at 2048 m High. Bin evaluated heights by position at 1 m, check full coverage and relief, then exclude the last row and column as on the boards. Check p99 slope on Crescent (28 to 30 degrees), Star (31 to 33) and Cinder (32 to 34). Check open sand below 2 degrees, Star over 45 degrees and the Cinder rim separately. Switching Crescent to Linear must clear the pending request and disable the map.
+
+For the Cinder drainage optimization, compare the accelerated guide to the original priority flood on a bowl, plateau, terraces, ramp and flat grid. Require exact equality. For timing, run the original and optimized fills on the same inputs within one Blender session, timing all three passes. Compare every evaluated height by position including boundaries, the packed map channels and mesh counts at both detail levels.
+
+Also compare seeds 7 and 21, measure Preview against High, verify Linear against main and check the new shapes on rectangular tiles. Record cold and cached timings separately. Keep Full for the merge gate.
+
+## Three-view landscape review (D222)
+
+Start with Preview. Compare aerial views for repetition, spacing and empty ground. Use a 45 degree view to judge ridge definition, silhouettes and transitions. Inspect ground-level perspective to check perceived scale and whether an artist can frame a shot. Record camera height and any unusual lens or framing choices.
+
+Keep seed, size, lighting and camera matched between revisions within each comparison. Label the revision, layout and material. Show clay and temporary reference materials as appropriate alongside the real reference. Record what changes between views and any unresolved issues before adding geometry. These views complement the ticket's measurements and headless tests.

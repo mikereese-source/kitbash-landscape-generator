@@ -1,4 +1,4 @@
-# Status and resume point (updated 2026-12-24)
+# Status and resume point (updated 2026-12-25)
 
 Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the ticket files in `tickets/`, `PARKING.md` and `CODING.md`.
 
@@ -19,7 +19,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 
 1. [LG-102](tickets/LG-102-tile-prototype.md) recommendations approved (D219). All twelve edge rows checked against the saved results on codex/lg-102. Mike approved the merge at 513c35b. Preview boards c226 to c235 and the edge table record results. Kit scenes stay local.
 2. Protect original heights by default. An explicit placement mask preserved all tested footprint heights with a 5 m overlap, at some drainage cost. No universal width chosen. LG-104 tracks pending renames. The prototype leaves production tile development to M7b.
-3. [LG-094](tickets/LG-094-sand-cinder-slopes.md) is next. Measure Crescent, Linear and Star dunes and the Cinder rim against the 1 m references. Start with seeds 0, 7 and 21 before choosing changes. Check the next free test number and group version.
+3. [LG-094](tickets/LG-094-sand-cinder-slopes.md) is in progress on codex/lg-094-sand. Review the integrated Preview boards c289 through c293 against Crescent R9, Star R7 and Cinder R8. Dune layouts move on regeneration. Linear matches main on all six measured grids. Group 165 unchanged. T1, T7, T22, T24 and T59 passed. Cinder fresh Preview averaged 3.92 s before and 1.83 s after drainage optimization. Six grids and masks matched exactly. T59 passed again. Pending visual sign-off, code review and Full before merge.
 4. Continue LG-095 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-105](tickets/LG-105-geological-refinement.md) geological refinement (D220), then [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).
 
 ## Deferred

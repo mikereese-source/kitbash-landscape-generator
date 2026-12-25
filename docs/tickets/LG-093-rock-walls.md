@@ -1,6 +1,6 @@
 # LG-093 Rock walls: Glacial, Canyon (plus Mesa gullies, Badlands flats)
 Type: feature | Milestone: Model realism | Phase: B2 Model realism | Size: L | Priority: P1
-Status: review | Lane: side | Needs Blender: yes | Mike review: yes
+Status: done | Lane: side | Needs Blender: yes | Mike review: yes
 Depends on: LG-092 | Blocks: LG-082
 
 ## Why
@@ -251,3 +251,4 @@ Ryzen 9 7950X3D, Windows, Blender 5.2.3 headless, add-on 0.1.0, groups 164 and 1
 | 60ef6aa | 2048 m | clustered_mounds | 21.993 / 22.045 | 7.444 / 7.463 |
 - 2026-12-24 Mike approved resolving review with the 34.70% ceiling and keeping the approved Wall. 0842ce8 reuses the existing T52 rills-on vertices and bins by XY. Seed 0 passed at 34.665942% and the archived pre-change mesh failed at 40.276623%, including reversed point order. Retain the padded solver range for upstream drainage. Only visible vertices contribute to the acceptance measure. The separate visible-extrema experiment missed the new limit. No changes to shared test helpers or executable add-on behavior, verified by comparing Python syntax trees against 60ef6aa.
 - 2026-12-24 Mike approved squash merge and push after the three checks pass. Blender 5.2.3 targeted rerun on 0842ce8 passed T52 (91.36 s, 34.665942% under 12 degrees), T57 (51.32 s) and T58 (0.53 s). Full 54/54 on 60ef6aa remains applicable per CODING targeted-fix rule.
+- 2026-12-24 Done. Squash merge 05178ba from d1bfef2. Mike approved the result, the limit and the merge. Lesson for LG-094. Compare all three seeds from the first board and measure the finished mesh as well as the isolated pass. Smoothing the cut kept the steep lip. Smoothing the target bed reduced it, and reusing an existing evaluation avoided another High build.

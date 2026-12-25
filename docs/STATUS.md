@@ -8,6 +8,7 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 - LG-097 passed headless Blender 5.3 at 200 m Preview on seeds 0 and 7. Live seed 0 passed on a808a1f. Mesa took 9.45 s after Mountains and 13.29 s during Mountains. Both matched fresh Mesa and held at 30 s. Mike approved the live results on 2026-12-22. No node edits.
 
 ## Done recently
+- [LG-093](tickets/LG-093-rock-walls.md) closed in 05178ba. Mike approved Clustered Mounds and the integrated Wall (c263 to c265). Wall changes on regeneration. GROUP_VERSION 165. Full 54/54 on 60ef6aa, then T52, T57 and T58 passed on 0842ce8 after [review](reviews/LG-093-badlands.md). Wall under 12 degrees measured 34.665942% against a 34.70% maximum.
 - Mike approved [LG-098](tickets/LG-098-mountain-fins.md), merged in a9c36d8. Version 164 passed Full 52/52 on 032864e in 65m 43s. Ultra passed separately. Boards c223 to c225 show the remaining narrow ridge and steep wall faceting.
 - LG-090 trough walls, LG-092 rills.
 - LG-093 Glacial walls (T53), Canyon benches (T54, GROUP_VERSION 161).
@@ -18,8 +19,8 @@ Where the Landscape Generator work stands. Detail lives in `TICKETS.md`, the tic
 
 1. [LG-102](tickets/LG-102-tile-prototype.md) recommendations approved (D219). All twelve edge rows checked against the saved results on codex/lg-102. Mike approved the merge at 513c35b. Preview boards c226 to c235 and the edge table record results. Kit scenes stay local.
 2. Protect original heights by default. An explicit placement mask preserved all tested footprint heights with a 5 m overlap, at some drainage cost. No universal width chosen. LG-104 tracks pending renames. The prototype leaves production tile development to M7b.
-3. LG-093 Clustered Mounds (34b71bd, GROUP_VERSION 165) passed T1, T24, T52 and T57. Mike approved Clustered Mounds and the c261 bank direction. The integrated Wall passed T1, T52, T57 and T58. Mike approved c263 through c265 and the change to existing Wall terrain on regeneration. Full passed 54/54 on 60ef6aa. See the [branch review](reviews/LG-093-badlands.md) and ticket for timings. Resolve the Wall height range and flat-share limit before merge. Review Hero Butte and Mounds in clay and with a reference material. Check the next free test number and group version before further changes.
-4. Continue LG-094 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-105](tickets/LG-105-geological-refinement.md) geological refinement (D220), then [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).
+3. [LG-094](tickets/LG-094-sand-cinder-slopes.md) is next. Measure Crescent, Linear and Star dunes and the Cinder rim against the 1 m references. Start with seeds 0, 7 and 21 before choosing changes. Check the next free test number and group version.
+4. Continue LG-095 through LG-096, LG-091, the LG-083 single-tile prototype, then LG-071 through LG-074 for drag-to-expand, blending and shared erosion. After LG-074, complete [LG-105](tickets/LG-105-geological-refinement.md) geological refinement (D220), then [LG-103](tickets/LG-103-local-edits.md) before the artist trial. Cross-tile materials and advanced tools follow the trial (D215).
 
 ## Deferred
 - Steep-dome rings on Canyon.
